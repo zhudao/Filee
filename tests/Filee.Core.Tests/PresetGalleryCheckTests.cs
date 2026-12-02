@@ -33,7 +33,7 @@ public sealed class PresetGalleryCheckTests
         Assert.Equal(["convert"], derived.Kinds);
         Assert.Equal(["jpg"], derived.To);
         Assert.Empty(derived.From);
-        Assert.Equal(SharedBundleCheck.BaselineVersion, derived.MinVersion);
+        Assert.Equal(SharedPresetVersions.Next, derived.MinVersion); // this Filee writes the fields and settings schema it added
         Assert.Equal(64, derived.Sha256.Length);
     }
 
@@ -260,6 +260,7 @@ public sealed class PresetGalleryCheckTests
     [InlineData("image.icoSizes", "[16, 17]", "field.range")]
     [InlineData("image.background", "\"red\"", "field.value")]
     [InlineData("pdf.pagesPerSheet", "5", "field.range")]
+    [InlineData("upscale.tileSize", "100", "field.range")]
     [InlineData("pdf.pageRange", "\"1-x\"", "field.value")]
     [InlineData("pdf.ocrLanguage", "\"eng;rm -rf\"", "field.value")]
     [InlineData("media.spokenLanguage", "\"klingon\"", "field.value")]

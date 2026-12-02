@@ -152,6 +152,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         if (preset.IsCopyToFolder)
             Targets = [new Choice<string>(Preset.CopyTarget, loc["presets.copy_to_folder"])];
         ResizeModes = Enum.GetValues<ResizeMode>().Select(v => new Choice<ResizeMode>(v, loc[$"presets.resize.{v}"])).ToList();
+        ResizeFilters = Enum.GetValues<ResizeFilter>().Select(v => new Choice<ResizeFilter>(v, loc[$"presets.resize_filter.{v}"])).ToList();
         Rotations = Enum.GetValues<ImageRotation>().Select(v => new Choice<ImageRotation>(v, loc[$"presets.rotation.{v}"])).ToList();
         Flips = Enum.GetValues<ImageFlip>().Select(v => new Choice<ImageFlip>(v, loc[$"presets.flip.{v}"])).ToList();
         PageSizes = Enum.GetValues<PdfPageSize>().Select(v => new Choice<PdfPageSize>(v, loc[$"presets.page_size.{v}"])).ToList();
@@ -179,6 +180,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         FitsTiffModes = Enum.GetValues<FitsTiffMode>().Select(v => new Choice<FitsTiffMode>(v, loc[$"presets.fits_tiff.{v}"])).ToList();
         RasterColourModes = Enum.GetValues<RasterColours>().Select(v => new Choice<RasterColours>(v, loc[$"presets.raster_colours.{v}"])).ToList();
         MediaQualities = Enum.GetValues<MediaQuality>().Select(v => new Choice<MediaQuality>(v, loc[$"presets.media_quality.{v}"])).ToList();
+        MergedCellsChoices = Enum.GetValues<MergedCells>().Select(v => new Choice<MergedCells>(v, loc[$"presets.merged_cells.{v}"])).ToList();
         MaxHeights = Steps(MaxHeightSteps, _edit.Media.MaxHeight, h => h == 0 ? loc["presets.max_height.original"] : $"{h}p");
         // A ratio set outside the editor (a hand-edited preset file) is offered too, instead of being lost.
         // "Pages per sheet" (#737): a number set outside the editor (a hand-edited preset file) is offered too.
@@ -262,10 +264,12 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         _location = _edit.Output.AskEveryTime ? Locations[^1] : Locations.First(l => l.Value == _edit.Output.Location);
         _conflict = Conflicts.First(c => c.Value == _edit.Output.Conflict);
         _tiffCompression = TiffCompressions.First(t => t.Value == _edit.Image.TiffCompression);
+        _resizeFilter = ResizeFilters.FirstOrDefault(f => f.Value == _edit.Image.ResizeFilter) ?? ResizeFilters[0];
         _fitsTiffMode = FitsTiffModes.FirstOrDefault(m => m.Value == _edit.Image.FitsTiff) ?? FitsTiffModes[0];
         _fitsDebayer = _edit.Image.FitsDebayer;
         _rasterColours = RasterColourModes.FirstOrDefault(m => m.Value == _edit.Image.RasterColours) ?? RasterColourModes[0];
         _mediaQuality = MediaQualities.First(q => q.Value == _edit.Media.Quality);
+        _mergedCells = MergedCellsChoices.FirstOrDefault(m => m.Value == _edit.Document.MergedCells) ?? MergedCellsChoices[0];
         _maxHeight = MaxHeights.First(h => h.Value == _edit.Media.MaxHeight);
         _cropFrame = CropFrames.FirstOrDefault(c => c.Value == _edit.Media.CropFrame) ?? CropFrames[0];
         _pagesPerSheet = SheetLayouts.FirstOrDefault(c => c.Value == _edit.Pdf.PagesPerSheet) ?? SheetLayouts.First(c => c.Value == 4);
@@ -326,6 +330,11 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         _targetLanguage = TranslationLanguageChoices.FirstOrDefault(l => string.Equals(l.Value, _edit.Translate.TargetLanguage, StringComparison.OrdinalIgnoreCase))
             ?? TranslationLanguageChoices[0];
         _upscaleScale = _edit.Upscale.Scale > 0 ? _edit.Upscale.Scale : 4;
+        UpscaleTileSizes = UpscaleOptions.TileSizes
+            .Select(size => new Choice<int>(size, size == 0 ? loc["upscale.tile_auto"] : $"{size} px"))
+            .ToList();
+        var effectiveTile = UpscaleOptions.EffectiveTileSize(_edit.Upscale.TileSize);
+        _upscaleTileSize = UpscaleTileSizes.First(t => t.Value == effectiveTile);
         _selectedUpscaleModel = UpscaleModels.FirstOrDefault(m => string.Equals(m.Id, _edit.Upscale.Model, StringComparison.OrdinalIgnoreCase))
             ?? UpscaleModels.FirstOrDefault();
         _isoFileSystem = IsoFileSystems.First(v => v.Value == _edit.Archive.IsoFileSystem);
@@ -494,8 +503,10 @@ public sealed partial class PresetEditorViewModel : ObservableObject
 
     public bool ShowUpscale => _original.IsUpscaleTool || _edit.Upscale.Enabled;
     public IReadOnlyList<UpscaleModel> UpscaleModels { get; } = Filee.Engines.Upscale.UpscaleModels.All;
+    public IReadOnlyList<Choice<int>> UpscaleTileSizes { get; }
     [ObservableProperty] private UpscaleModel? _selectedUpscaleModel;
     [ObservableProperty] private int _upscaleScale = 4;
+    [ObservableProperty] private Choice<int> _upscaleTileSize = null!;
 
 
     /// <summary>What "Recognize text" needs: Tesseract, or on a Mac Apple Vision (Tesseract only for other languages).</summary>
@@ -506,6 +517,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     public IReadOnlyList<Choice<OutputLocation?>> Locations { get; }
     public IReadOnlyList<Choice<ConflictPolicy>> Conflicts { get; }
     public IReadOnlyList<Choice<TiffCompression>> TiffCompressions { get; }
+    public IReadOnlyList<Choice<ResizeFilter>> ResizeFilters { get; }
 
     /// <summary>FITS → TIFF: the data as it is, or stretched (ImageOptions.FitsTiff).</summary>
     public IReadOnlyList<Choice<FitsTiffMode>> FitsTiffModes { get; }
@@ -513,6 +525,9 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     /// <summary>Single-band GeoTIFF / SRTM .hgt → PNG: colour ramp or off (ImageOptions.RasterColours).</summary>
     public IReadOnlyList<Choice<RasterColours>> RasterColourModes { get; }
     public IReadOnlyList<Choice<MediaQuality>> MediaQualities { get; }
+
+    /// <summary>Tables → spreadsheet: which merged cells stay merged (DocumentOptions.MergedCells).</summary>
+    public IReadOnlyList<Choice<MergedCells>> MergedCellsChoices { get; }
     public IReadOnlyList<Choice<int>> MaxHeights { get; }
     /// <summary>"Crop video": the picture inside the black bars, or a ratio.</summary>
     public IReadOnlyList<Choice<string>> CropFrames { get; }
@@ -565,7 +580,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         nameof(ShowZipResult), nameof(ShowPdf), nameof(ShowPdfBuild), nameof(ShowSourceBookmarks), nameof(ShowMergePaper), nameof(ShowMergePaperSettings),
         nameof(ShowDocument), nameof(ShowLeaveOutPictures), nameof(ShowPdfSplit), nameof(ShowPageGroups), nameof(ShowPdfCombine),
         nameof(ShowAskPages), nameof(ShowAskPagesHint), nameof(ShowAskCompressionImage), nameof(ShowAskCompressionMedia), nameof(ShowAskCompressionPdf),
-        nameof(ShowPdfCompression), nameof(ShowPdfCompressionOptions), nameof(ShowSheets), nameof(ShowOcr), nameof(ShowPageSize), nameof(ShowPdfTablesNote),
+        nameof(ShowPdfCompression), nameof(ShowPdfCompressionOptions), nameof(ShowSheets), nameof(ShowOcr), nameof(ShowPageSize), nameof(ShowPdfTablesNote), nameof(ShowMergedCells),
         nameof(ShowMedia), nameof(ShowMediaQuality), nameof(ShowMaxHeight), nameof(ShowVideoMaxSize), nameof(ShowAudioBitrate), nameof(ShowRemoveAudio),
         nameof(ShowVideoSplit), nameof(ShowVideoParts),
         nameof(ShowAudioChannels), nameof(ShowWav), nameof(VideoCodecs), nameof(VideoCodecChoice), nameof(ShowVideoCodec), nameof(ShowHardwareEncoding), nameof(ShowTurnUpright), nameof(ShowCaption),
@@ -721,7 +736,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         }
     }
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowPercent), nameof(ShowLongEdge), nameof(ShowWidth), nameof(ShowCustom), nameof(ShowMinShortEdge))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowPercent), nameof(ShowLongEdge), nameof(ShowWidth), nameof(ShowCustom), nameof(ShowMinShortEdge), nameof(ShowResizeFilter))]
     [NotifyPropertyChangedFor(nameof(CustomSizeError), nameof(IsValid))]
     private Choice<ResizeMode> _resize;
 
@@ -737,6 +752,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
 
     [ObservableProperty] private Choice<ConflictPolicy> _conflict;
     [ObservableProperty] private Choice<TiffCompression> _tiffCompression;
+    [ObservableProperty] private Choice<ResizeFilter> _resizeFilter;
     [ObservableProperty] private Choice<FitsTiffMode> _fitsTiffMode;
 
     /// <summary>FITS → other pictures: debayer a colour camera's raw frame (ImageOptions.FitsDebayer).</summary>
@@ -1026,6 +1042,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     /// <summary>What Copy to folder does with the originals, as the box below it is set.</summary>
     public string CopyHint => _loc[MoveInsteadOfCopy ? "presets.move_hint" : "presets.copy_hint"];
     [ObservableProperty] private Choice<MediaQuality> _mediaQuality;
+    [ObservableProperty] private Choice<MergedCells> _mergedCells;
     [ObservableProperty] private Choice<int> _maxHeight;
     [ObservableProperty] private Choice<string> _cropFrame;
 
@@ -1150,12 +1167,15 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     partial void OnPageSizeChanged(Choice<PdfPageSize>? oldValue, Choice<PdfPageSize> newValue) => Choices.Restore(oldValue, newValue, v => PageSize = v);
     partial void OnLocationChanged(Choice<OutputLocation?>? oldValue, Choice<OutputLocation?> newValue) => Choices.Restore(oldValue, newValue, v => Location = v);
     partial void OnConflictChanged(Choice<ConflictPolicy>? oldValue, Choice<ConflictPolicy> newValue) => Choices.Restore(oldValue, newValue, v => Conflict = v);
+    partial void OnResizeFilterChanged(Choice<ResizeFilter>? oldValue, Choice<ResizeFilter> newValue) =>
+        Choices.Restore(oldValue, newValue, v => ResizeFilter = v);
     partial void OnTiffCompressionChanged(Choice<TiffCompression>? oldValue, Choice<TiffCompression> newValue) =>
         Choices.Restore(oldValue, newValue, v => TiffCompression = v);
     partial void OnFitsTiffModeChanged(Choice<FitsTiffMode>? oldValue, Choice<FitsTiffMode> newValue) =>
         Choices.Restore(oldValue, newValue, v => FitsTiffMode = v);
     partial void OnRasterColoursChanged(Choice<RasterColours>? oldValue, Choice<RasterColours> newValue) =>
         Choices.Restore(oldValue, newValue, v => RasterColours = v);
+    partial void OnMergedCellsChanged(Choice<MergedCells>? oldValue, Choice<MergedCells> newValue) => Choices.Restore(oldValue, newValue, v => MergedCells = v);
     partial void OnMediaQualityChanged(Choice<MediaQuality>? oldValue, Choice<MediaQuality> newValue) => Choices.Restore(oldValue, newValue, v => MediaQuality = v);
     partial void OnMaxHeightChanged(Choice<int>? oldValue, Choice<int> newValue) => Choices.Restore(oldValue, newValue, v => MaxHeight = v);
     partial void OnCropFrameChanged(Choice<string>? oldValue, Choice<string> newValue) => Choices.Restore(oldValue, newValue, v => CropFrame = v);
@@ -1181,6 +1201,8 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         Choices.Restore(oldValue, newValue, v => CompressionLevel = v);
     partial void OnAnimationSpeedChanged(Choice<double>? oldValue, Choice<double> newValue) =>
         Choices.Restore(oldValue, newValue, v => AnimationSpeed = v);
+    partial void OnUpscaleTileSizeChanged(Choice<int>? oldValue, Choice<int> newValue) =>
+        Choices.Restore(oldValue, newValue, v => UpscaleTileSize = v);
 
     private string TargetId => Target.Value;
     private FormatCategory? TargetCategory => FormatRegistry.FindById(TargetId)?.Category;
@@ -1262,6 +1284,9 @@ public sealed partial class PresetEditorViewModel : ObservableObject
 
     /// <summary>XLSX: what a PDF, a Word document or a web page becomes (its tables, PdfTablesConverter and DocumentTablesConverter).</summary>
     public bool ShowPdfTablesNote => TargetId == "xlsx";
+
+    /// <summary>The spreadsheets a document's tables become (PdfTablesConverter, DocumentTablesConverter): merged cells.</summary>
+    public bool ShowMergedCells => TargetId is "xlsx" or "ods" or "csv";
     public bool ShowPdfCompressionOptions => ShowPdfCompression && CompressionLevel.Value != PdfCompression.None;
 
     /// <summary>Text from scans goes into the formats Filee writes from a PDF's text itself (PdfOptions.OcrTargets).</summary>
@@ -1349,6 +1374,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     public bool ShowWidth => Resize.Value == ResizeMode.Width;
     public bool ShowCustom => Resize.Value == ResizeMode.Custom;
     public bool ShowMinShortEdge => Resize.Value == ResizeMode.MinShortEdge;
+    public bool ShowResizeFilter => Resize.Value != ResizeMode.None;
     public bool ShowMargin => PageSize.Value != PdfPageSize.FitImage;
     public bool ShowSubfolder => Location.Value == OutputLocation.Subfolder;
     public bool ShowCustomFolder => Location.Value == OutputLocation.CustomFolder;
@@ -1431,6 +1457,8 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         image.KeepEnclosedBackground = KeepEnclosedBackground;
         image.Background = string.IsNullOrWhiteSpace(Background) ? "#FFFFFF" : Background.Trim();
         image.TiffCompression = TiffCompression.Value;
+        // A filter hidden with "Original size" isn't kept: it would still apply to the format caps and the size fit.
+        image.ResizeFilter = ShowResizeFilter ? ResizeFilter.Value : Filee.Core.Presets.ResizeFilter.Auto;
         image.WebpLossless = WebpLossless;
         image.MultiPageTiff = MultiPageTiff;
         image.FitsTiff = FitsTiffMode.Value;
@@ -1500,6 +1528,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         _original.Document.PdfA = PdfA;
         // Only where the option is shown, as with SaveEveryFrame below.
         _original.Document.LeaveOutPictures = ShowLeaveOutPictures && LeaveOutPictures;
+        _original.Document.MergedCells = MergedCells.Value;
 
         var media = _original.Media;
         media.Quality = MediaQuality.Value;
@@ -1584,6 +1613,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
             _original.Upscale.Enabled = true;
             _original.Upscale.Model = SelectedUpscaleModel?.Id;
             _original.Upscale.Scale = UpscaleScale;
+            _original.Upscale.TileSize = UpscaleOptions.EffectiveTileSize(UpscaleTileSize.Value);
         }
 
         var output = _original.Output;

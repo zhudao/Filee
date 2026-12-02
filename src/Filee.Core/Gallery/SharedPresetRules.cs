@@ -150,6 +150,7 @@ internal static class SharedPresetRules
             ("maxSizeKeepsPixels", Flag),
             ("minSizeMb", new NumberRule(0, 10_000)),
             ("resize", Enum<ResizeMode>()),
+            ("resizeFilter", Enum<ResizeFilter>()),
             ("rotation", Enum<ImageRotation>()),
             ("flip", Enum<ImageFlip>()),
             ("annotations", new ListRule(Obj(
@@ -245,7 +246,8 @@ internal static class SharedPresetRules
             ("ocrLanguage", new StringRule(64, SharedText.OcrLanguages)))),
         ("document", Obj(
             ("pdfA", Flag),
-            ("leaveOutPictures", Flag))),
+            ("leaveOutPictures", Flag),
+            ("mergedCells", Enum<MergedCells>()))),
         ("media", Obj(
             ("quality", Enum<MediaQuality>()),
             ("maxHeight", new IntRule(0, 8640)),
@@ -327,7 +329,8 @@ internal static class SharedPresetRules
         ("upscale", Obj(
             ("enabled", Flag),
             ("model", new StringRule(80, SharedText.ModelId) { Nullable = true }),
-            ("scale", new IntRule(1, 8)))),
+            ("scale", new IntRule(1, 8)),
+            ("tileSize", new IntRule(0, 512, [.. UpscaleOptions.TileSizes.Select(n => (long)n)])))),
         ("metadata", Obj(
             ("set", new MapRule(200, SharedText.MetadataField, MetadataValue)),
             ("remove", new ListRule(new StringRule(100, SharedText.MetadataField), 500)),

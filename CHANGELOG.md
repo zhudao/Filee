@@ -88,9 +88,50 @@ ko: 전체 화면 게임이나 동영상, 프레젠테이션 중에는 업데이
 en: The update notice doesn't appear over full-screen games, videos or presentations: it waits until you next use Filee
 ko: 업데이트 알림에 '나중에'(3일 뒤 다시 알림)와 '이 버전 건너뛰기'가 생겼고, 처음 실행할 때 알림을 끄는 방법도 알려 줘요
 en: The update notice has Later (reminds you in 3 days) and Skip this version, and first run says how to turn it off
+ko: '이 버전 건너뛰기'가 모든 업데이트 알림에 나오고, 베타 같은 테스트 버전은 업데이트로 알리지 않아요
+en: Skip this version is on every update notice, and test versions (Beta) are never offered as updates
 ko: 단일 밴드 GeoTIFF와 SRTM 고도 타일(.hgt)을 고도·값 색상표 PNG로 미리 볼 수 있어요
 en: Single-band GeoTIFF and SRTM .hgt rasters convert to colour-mapped PNG previews with transparent no-data cells
+ko: 이미지 고화질 확대 결과를 JPEG XL(.jxl)로 저장할 수 있어요
+en: Upscale can save its results as JPEG XL (.jxl)
+ko: Windows에서 ImageMagick이 읽지 못하던 큰 TIFF(지도 등)도 Windows 코덱으로 읽어서 PDF나 JPG로 바꿀 수 있어요
+en: On Windows, large TIFFs (such as maps) that ImageMagick couldn't read convert to PDF and JPG through Windows' own codec
+ko: 터키어 등 특수 문자가 든 HTML을 PDF로 바꿀 때 넓은 표가 잘리거나 숨겨진 글자가 찍히지 않아요
+en: HTML with Turkish and similar text converts to PDF without cut-off tables or hidden text showing
+ko: Windows 포터블 버전도 설정 → 정보의 업데이트 버튼으로 스스로 업데이트해요
+en: Portable copies on Windows update themselves from Settings → About
+ko: macOS에서도 업데이트 버튼을 누르면 Filee가 스스로 업데이트해요
+en: On macOS, Update installs the new version by itself
+ko: Linux와 macOS에서도 직접 설치한 whisper-cli와 모델로 자막(Whisper)을 만들 수 있어요
+en: Subtitles with Whisper work on Linux and macOS with a whisper-cli and model you installed
+ko: 주석에 흰색이 생겨서 어두운 사진이나 스크린샷에도 잘 보이게 표시할 수 있어요
+en: Annotate offers white, for marks that stand out on dark pictures and screenshots
+ko: Windows와 Linux에서도 설정 → 일반에서 시스템 트레이 아이콘을 숨길 수 있어요
+en: Windows and Linux can hide the system tray icon in Settings → General
+ko: 일반 설정에서 네트워크와 변환 기록 카드가 나란히 놓여요
+en: The Network and Conversion history cards on General sit side by side
+ko: Word 백업 파일(.wbk)을 문서 도넛에서 열어 DOCX나 DOC로 인식하고 변환할 수 있어요
+en: Word backup copies (.wbk) open on the documents donut and convert as the DOCX or DOC inside
+ko: Filee가 읽지 못하는 그림(macOS·Linux의 EMF 등)이 든 Word 문서도 실패하지 않고, 그 그림 자리에 회색 상자를 두고 변환돼요
+en: A Word file with a picture Filee can't read (such as EMF on macOS or Linux) now converts, with a grey box in its place
+ko: 이미지 고화질 확대에서 타일 크기(자동 또는 32–512 px)를 골라 그래픽 메모리가 적은 GPU에서도 큰 사진을 확대할 수 있어요
+en: Upscale lets you pick a tile size (Automatic or 32–512 px) so large pictures fit on GPUs with less memory
+ko: 3D Studio 모델(.3ds)을 OBJ, GLB, STL 같은 3D 형식이나 PNG 미리보기로 변환할 수 있어요
+en: 3D Studio models (.3ds) convert to OBJ, GLB, STL and the other 3D formats, and to a PNG preview
+ko: Adobe Illustrator 템플릿(.ait)을 벡터 도넛에서 열어 AI 파일처럼 PDF나 PNG 등으로 변환할 수 있어요
+en: Adobe Illustrator templates (.ait) open on the vector donut and convert like AI files, to PDF, PNG and more
+ko: PDF·Word·웹 페이지의 표를 Excel로 바꿀 때 머리글 병합은 남기고 여러 행에 걸친 분류는 행마다 채우도록 고를 수 있어서 필터와 피벗 테이블에 쓰기 좋아요 (새 프리셋의 기본값)
+en: Tables from PDF, Word and web pages can keep their header merges in Excel and fill categories into every row, ready for filters and pivot tables (new presets do this by default)
+ko: 매크로가 포함된 PowerPoint 슬라이드 쇼(.ppsm)를 PDF와 다른 프레젠테이션 형식으로 변환할 수 있어요
+en: Macro-enabled PowerPoint slide shows (.ppsm) convert to PDF and the other presentation formats
+ko: 이미지 프리셋에서 크기 조정 방식(Lanczos, Mitchell, Catmull-Rom, 바이리니어, 박스, 최근접 이웃)을 고를 수 있어요
+en: Image presets can choose how a resize blends pixels: Lanczos, Mitchell, Catmull-Rom, bilinear, box or nearest neighbour
 -->
+
+- **Choose the resampling filter** (#1601). An image preset that resizes now has a **Resampling** box under
+  **Resize**: Automatic (as before: ImageMagick picks Lanczos for shrinking and Mitchell for enlarging), Lanczos,
+  Mitchell, Catmull-Rom (the sharp bicubic), Bilinear, Box, or Nearest neighbour for pixel art. The same filter is
+  used when a picture is scaled to fit a format's size limit or a maximum file size, and for icons and cursors (ICO, CUR and ICNS).
 
 - **No update notice over full-screen games** (#1897). The "new version" card in the bottom-right corner could appear
   on top of a full-screen game, where it looked like something that didn't belong there. While a full-screen game or
@@ -101,9 +142,98 @@ en: Single-band GeoTIFF and SRTM .hgt rasters convert to colour-mapped PNG previ
 
   The card also gives clear choices now (#1903). **Later** (or its X) brings a recommended update back after 3 days, also while
   Filee keeps running in the tray, and a required one at the next start, as before. **Skip this version** keeps that
-  version's card away for good; a newer version shows as usual, and the sidebar and tray button stays. Required
-  updates (security or wrong results) have no Skip. The first-run window now says up front that Filee lets you know
-  when a new version is out, with a switch to turn that off (also in **Settings → About**).
+  version's card away for good; a newer version shows as usual, and the sidebar and tray button stays. The first-run
+  window now says up front that Filee lets you know when a new version is out, with a switch to turn that off (also in
+  **Settings → About**).
+
+- **Skip any update, and no Beta as an update** (#1970). **Skip this version** is now on every update card,
+  required updates (security or wrong results) included. Filee 2.x never offers a test version, such as the coming
+  3.0.0 Beta, as an update: a release marked as a pre-release on GitHub, or one whose version carries a suffix such as
+  `-beta.1` or `-rc.1`, is left out of the update check and of the list of changes on the card.
+
+- **Upscale saves JPEG XL** (#1956). **JPEG XL (.jxl)** is in the Upscale window's *Format* list, after AVIF, with
+  transparency kept. *Same format as the source* now keeps `.jxl` pictures as JPEG XL instead of writing PNG.
+
+- **HTML pages to PDF with Turkish and similar text** (#1957). When LibreOffice was installed, an HTML page whose text
+  Filee's own PDF engine can't draw (Turkish, Arabic, Indic scripts, …) went through LibreOffice's HTML import: it
+  ignored most of the page's stylesheet, printed text the page hides, and cut wide tables off at the page edge, so an
+  e-invoice lost its amounts column. Such a page now goes through Filee's HTML reader to a DOCX, with tables fitted
+  to the page, and LibreOffice makes the PDF from that. Merging several of them into one PDF gets the same pages.
+
+- **Portable copies on Windows update themselves** (by @PramudithaN, #1605). **Update** in Settings → About now
+  downloads the new portable zip, checks it against the signed checksum list like the Setup update, and replaces the
+  app files in place. The `data` folder and `filee.portable` stay as they are, and the old files are kept in
+  `.backup-<pid>` until the new version has started.
+
+- **macOS: updates install themselves** (by @ashishpavan1819). **Update** in Settings → About on a Mac now downloads
+  the `osx-arm64` or `osx-x64` package, checks it against the signed checksum list, and replaces Filee in
+  `~/Applications` or `/Applications` after it quits, instead of opening the release page.
+
+- **Annotate offers white** (by @YusufMntm, #1855). A seventh colour after black, for arrows, boxes, numbers and text
+  that stand out on dark pictures and screenshots; a white text gets dark letters, like yellow. The colour circles in
+  the bar have a thin outline in both themes, so the white one stays visible on the light bar.
+
+- **Hide the system tray icon on Windows and Linux** (by @YusufMntm, #1867). **Settings → General → Show Filee in the
+  system tray** hides Filee's tray icon while Filee keeps running in the background, like macOS's menu bar switch
+  already does. Open Filee again from the Start menu or your app launcher whenever you want its window back.
+
+- **Network and History side by side on General** (by @adnan-bhaldar, #1915). In **Settings → General**, *Network* and
+  *Conversion history* now sit in two equal columns, like *Filee information* and *Updates* in About, instead of one
+  above the other with the right half empty. The proxy box fills its card. In a narrow window (under about 760 px
+  wide) the cards stack as before and the proxy box keeps its old width.
+
+- **Read Word backup copies (.wbk)** (by @YusufMntm, #1840). Word backup files (`.wbk`, written when "Always create
+  backup copy" is on) now open on the documents donut. Filee checks the first bytes to tell a DOCX backup (ZIP
+  containing `word/document.xml`) from a Word 97–2003 DOC backup (OLE) and passes the unchanged copy on under that
+  format, so DOCX backups convert out of the box and DOC backups convert through LibreOffice. Files that don't hold a
+  Word document are refused with a clear reason.
+
+- **Large TIFFs that ImageMagick can't read convert on Windows** (by @wskakuj, #1598). Some TIFFs, such as
+  high-resolution forestry maps, have strips that ImageMagick's TIFF reader rejects ("Read error on strip",
+  `TIFFFillStrip`), so they failed to convert to PDF or JPG. On Windows, Filee now reads such a TIFF with Windows' own
+  codec instead: every page, in order, with its resolution, as 8-bit RGB. TIFFs that read normally take the usual path,
+  and a TIFF whose pages together hold more than 268 million pixels (256 × 1024 × 1024) is refused before anything is
+  decoded. Linux and macOS are unchanged.
+
+- **Upscale tile size** (by @YusufMntm, #1896). Both the Upscale window and the preset editor now offer a **Tile
+  size** choice under the scale slider (**Automatic**, or 512, 256, 128, 64, 32 px). Automatic leaves `upscayl-bin` to
+  pick its own tile size as before; smaller tiles pass `-t` so large images use less GPU memory at the cost of speed,
+  and the choice is saved with the Upscale preset.
+
+- **FFmpeg blocked by Smart App Control is named** (by @Marouane-elfadli, #1847). When Smart App Control or another
+  Windows security policy blocks the FFmpeg files Filee downloads, the Engines page shows *Blocked by Windows* and a
+  failed conversion says why, instead of a raw "Bad Image" error. FFmpeg still can't run while Windows blocks it.
+
+- **PDF page labels survive a merge** (by @SeoJCalive, #965). Merge PDF and the PDF page editor keep each file's page
+  labels (`i, ii, 1, 2` or `A-1, A-2`); pages from a file without labels keep their own numbers.
+
+- **Web downloads named after a Windows device** (by @lingyicute): a dropped web file called `NUL.tar.gz` or
+  `aux.backup.zip` gets a `_` in front, like `NUL.zip` already did, so Windows can save it.
+
+- **Command line: `needsEngines` and JSON errors** (by @yavuzmeteafsar, #1710, #1711). `filee formats <format> --json`
+  names the engines each optional target needs (`"needsEngines": { "pptx": ["pandoc"] }`), and with `--json` a command
+  line error is one JSON document with `error` and `errorKey` (`cli.usage`, `cli.not_found`, …); exit codes are
+  unchanged.
+
+- **3D Studio models** (by @YusufMntm, #1895). Legacy `.3ds` meshes now open on the 3D models donut and convert to
+  OBJ, GLB, glTF, STL, 3MF, PLY, SMD and preview pictures. Filee reads named objects, triangle meshes, UVs, smoothing
+  groups (for hard-edge normals), diffuse colours, transparency and diffuse texture files next to the model, turning
+  Z-up scenes upright; keyframer animations, cameras and lights are skipped, and non-3DS files (such as Nintendo 3DS
+  ROMs) or damaged chunks are refused. Filee reads `.3ds` only and does not write it.
+
+- **Adobe Illustrator templates (.ait)** (by @YusufMntm, #1726). An `.ait` template is an Illustrator file inside, so
+  it now opens on the vector donut and converts as an `.ai` does: PDF-compatible ones straight to PDF, PNG and the other
+  images, PostScript-based ones through Ghostscript. Filee reads `.ait` only and does not write it.
+
+- **Word files with pictures Filee can't read** (#1923). On macOS and Linux, a Word document with an EMF or WMF
+  picture failed as a whole with "no decode delegate for this image format", because those systems have no decoder
+  for these formats. Converting to HWPX, PDF or DOCX now goes on without such a picture: a light grey box of the same
+  size takes its place, the rest of the document comes out as before, and the log names the picture. A damaged
+  picture is handled the same way. On Windows, EMF and WMF pictures still come through.
+
+- **Macro-enabled PowerPoint slide shows (.ppsm)** (by @YusufMntm, #1950). `.ppsm` files now open on the presentations
+  donut and convert like `.pptm` and `.ppsx`: to PDF, pictures, DOCX, HWPX, Markdown and the other PowerPoint variants.
+  Macros are never run; converting to a macro-free type such as PPTX removes them, and PPTM keeps them.
 
 - **HEIC photos make small PDFs** (#1873). Converting HEIC (or HEIF) photos to PDF, or putting them into one with
   **Merge PDF**, stored each photo losslessly, so a 1.7 MB phone photo made a PDF of about 13 MB that looked no
@@ -116,6 +246,23 @@ en: Single-band GeoTIFF and SRTM .hgt rasters convert to colour-mapped PNG previ
   instead. In **Settings → Shortcuts**, turn off **Also open when the keys are pressed during a drag** on that
   gesture: it then opens only when the keys are already held as you press the mouse button, and a key pressed during
   the drag goes to the file manager as usual. On by default, so nothing changes until you turn it off.
+
+- **Merged cells in spreadsheets made from tables (PDF, DOCX, HTML → XLSX, ODS, CSV)** (by @Frotart, #1016). A new
+  *Merged cells* choice in the preset: **Smart** keeps the merges that help reading (the header rows, including
+  two-level headings and an empty corner, cells across columns such as a title or a "Grand total" label, and numbers
+  merged down the rows, such as a group total, so a column adds up as before) and fills the ones that get in the way of
+  working: text spanning rows below the header, such as a category beside its items, is unmerged and written into every
+  row, so each row reads whole for filters and pivot tables. The header rows of a PDF table are frozen. **Keep all
+  merged** is the earlier behaviour; **Unmerge and fill** leaves no merged cell. New presets (and `--to` on the command
+  line) start as Smart; the presets you already have stay on Keep all merged, so they convert as before until you pick
+  another choice. A merge whose text would be repeated more than 33,554,432 characters in all on one sheet stays merged.
+  On the command line: `--merged-cells smart|keep|fill`.
+
+- **Whisper subtitles on Linux and macOS, with a `whisper-cli` you installed** (by @eric-gpu, #1629). *Generate
+  subtitles (Whisper)* was greyed out with "Not available on this platform" everywhere but Windows. Filee still
+  downloads Whisper only on Windows, but on Linux and macOS a folder holding `whisper-cli` (from whisper.cpp, e.g.
+  Homebrew's `whisper-cpp`) and a `ggml-*.bin` model can now be picked with *Use my copy…* in Settings → Engines, and
+  video and audio turn into SRT subtitles or a TXT transcript as on Windows. Tested on Linux; macOS not yet.
 
 - **PDF/A with highlights and notes that carry no appearance** (#1566). Some editors save markup (highlights,
   rectangles, typed notes) without an appearance stream, which PDF/A requires, so the PDF/A preset's output was marked
@@ -323,8 +470,7 @@ en: Single-band GeoTIFF and SRTM .hgt rasters convert to colour-mapped PNG previ
 - **Edit Donut Size shows the donut the first time** (by @lightscape-jm, #1630). The donut on screen was placed for
   the wrong size the first time it opened, and on macOS its window stayed empty.
 
-- **FFmpeg 9.1 on Windows** (by @adnan-bhaldar): the FFmpeg engine Filee downloads on Windows is now version 9.1.
-  Linux stays on 9.0.2 until its 9.1 builds are out.
+- **FFmpeg 9.1** (by @adnan-bhaldar): the FFmpeg engine Filee downloads on Windows and Linux is now version 9.1.
 
 - **Linux:** [Flea](https://github.com/thisisgm/flea) counts as a file manager for gestures, and *Add "Convert with
   Filee" to the file manager* puts a Filee script in Flea's scripts (by @manish0467). On GNOME, a copy installed with

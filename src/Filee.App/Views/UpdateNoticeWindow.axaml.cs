@@ -39,14 +39,14 @@ public partial class UpdateNoticeWindow : Window
     /// <summary>Later or the X was pressed (not when the card closes some other way, such as Filee quitting).</summary>
     public Action? LaterChosen { get; set; }
 
-    /// <summary>Skip this version was pressed. The button is there only for updates that aren't required.</summary>
+    /// <summary>Skip this version was pressed (offered on every update, required ones too).</summary>
     public Action? SkipChosen { get; set; }
 
     private async void OnDownload(object? sender, RoutedEventArgs e)
     {
         if (_updates is null)
             return;
-        if (!UpdateService.IsInstalled)
+        if (!_updates.InstallsItself)
         {
             _updates.OpenDownloadPage();
             Close();
@@ -104,7 +104,6 @@ public partial class UpdateNoticeWindow : Window
         Progress.IsVisible = _updates.Step == UpdateStep.Downloading;
         Progress.Value = _updates.DownloadPercent;
         Buttons.IsVisible = !_updates.IsBusy;
-        SkipButton.IsVisible = UpdateNoticeRules.CanSkip(level);
     }
 
     /// <summary>A brush of the current light or dark theme (DangerBrush and the text colours depend on it).</summary>

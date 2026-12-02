@@ -512,6 +512,24 @@ public enum ResizeMode
     MinShortEdge,
 }
 
+/// <summary>
+/// The resampling filter a resize uses (issue #1601). <see cref="Auto"/> leaves it to ImageMagick: Mitchell when
+/// enlarging or for pictures with alpha or a palette, Lanczos when shrinking.
+/// </summary>
+public enum ResizeFilter
+{
+    Auto,
+    Lanczos,
+    Mitchell,
+    /// <summary>Catmull-Rom, the sharp bicubic most apps call "Bicubic".</summary>
+    CatmullRom,
+    /// <summary>Bilinear (ImageMagick's Triangle).</summary>
+    Bilinear,
+    Box,
+    /// <summary>Nearest neighbour (ImageMagick's Point): hard pixel edges, for pixel art.</summary>
+    Nearest,
+}
+
 /// <summary>How an image is turned, after its EXIF orientation is applied.</summary>
 public enum ImageRotation
 {
@@ -909,6 +927,10 @@ public sealed class ImageOptions
 
     /// <summary>Target width in pixels when <see cref="Resize"/> is <see cref="ResizeMode.Width"/>.</summary>
     public int Width { get; set; } = 1200;
+
+    /// <summary>The filter every resize of the picture uses, the format size caps included (issue #1601).</summary>
+    [JsonConverter(typeof(LenientEnumJsonConverter<ResizeFilter>))]
+    public ResizeFilter ResizeFilter { get; set; } = ResizeFilter.Auto;
 
     /// <summary>
     /// Free width x height resizing (issue #576): stretched to exactly that size, or with
@@ -1451,7 +1473,7 @@ public sealed class PdfOptions
 }
 
 /// <summary>Options for office and HWP documents.</summary>
-public sealed class DocumentOptions
+public sealed class DocumentOptions : IJsonOnDeserializing
 {
     /// <summary>Export PDF/A (archival) when producing PDF from documents.</summary>
     public bool PdfA { get; set; }
@@ -1461,7 +1483,47 @@ public sealed class DocumentOptions
     /// </summary>
     public bool LeaveOutPictures { get; set; }
 
+    /// <summary>
+    /// Spreadsheets made from the tables of a PDF, a Word document or a web page: which of the table's merged cells
+    /// stay merged. A new preset (the editor's, a built-in one, the command line's --to) starts as
+    /// <see cref="MergedCells.Smart"/>; a saved preset without the field, made before it existed, reads as
+    /// <see cref="MergedCells.Keep"/>, so it converts as it always did (see OnDeserializing below). Read leniently: a
+    /// value this version doesn't know (from a newer Filee or a shared preset) reads as Smart instead of failing the
+    /// whole preset file.
+    /// </summary>
+    [JsonConverter(typeof(LenientEnumJsonConverter<MergedCells>))]
+    public MergedCells MergedCells { get; set; } = MergedCells.Smart;
+
+    /// <summary>
+    /// Before a saved preset's fields are read: a field the file doesn't have keeps this value, so a preset saved
+    /// before <see cref="MergedCells"/> existed keeps its tables' merged cells as they were. No migration rewrites it.
+    /// </summary>
+    void IJsonOnDeserializing.OnDeserializing() => MergedCells = MergedCells.Keep;
+
     public DocumentOptions Clone() => (DocumentOptions)MemberwiseClone();
+}
+
+/// <summary>What happens to a table's merged cells when it becomes a spreadsheet (PDF, DOCX, HTML → XLSX, ODS, CSV).</summary>
+public enum MergedCells
+{
+    /// <summary>
+    /// Merged where it helps reading, filled where it would get in the way of working: header rows, cells that span
+    /// columns and numbers stay merged; text spanning rows below the header (a category beside its items) is unmerged
+    /// and written into every row, so each row reads whole for filters and pivot tables. A column's total doesn't
+    /// change. A new preset's choice, and the first value, so a value this version doesn't know reads as Smart.
+    /// </summary>
+    Smart,
+
+    /// <summary>
+    /// Every merged cell stays merged, as the document draws it: what a preset saved before the choice existed does.
+    /// </summary>
+    Keep,
+
+    /// <summary>
+    /// No merged cells: each merged cell's value is written into every cell it covered (unless that would repeat more
+    /// text than a sheet should hold, as for <see cref="Smart"/>).
+    /// </summary>
+    Fill,
 }
 
 /// <summary>Trade-off between quality and file size for video and lossy audio.</summary>
@@ -2012,9 +2074,23 @@ public sealed class TranslateOptions
 /// <summary>Options for local AI image upscaling (Real-ESRGAN / NCNN).</summary>
 public sealed class UpscaleOptions
 {
+    /// <summary>Tile sizes offered in the UI, in pixels (0 = automatic, let the upscaler pick).</summary>
+    public static readonly IReadOnlyList<int> TileSizes = [0, 512, 256, 128, 64, 32];
+
     public bool Enabled { get; set; }
     public string? Model { get; set; }
     public int Scale { get; set; } = 4;
+
+    /// <summary>
+    /// Tile size in pixels passed to <c>upscayl-bin</c> via <c>-t</c>. <c>0</c> (the default) lets the upscaler pick
+    /// automatically; smaller tiles use less GPU memory at the cost of speed.
+    /// </summary>
+    public int TileSize { get; set; }
+
+    /// <summary>
+    /// Returns <paramref name="tileSize"/> when it is one of <see cref="TileSizes"/>, otherwise <c>0</c> (automatic).
+    /// </summary>
+    public static int EffectiveTileSize(int tileSize) => TileSizes.Contains(tileSize) ? tileSize : 0;
 
     public UpscaleOptions Clone() => (UpscaleOptions)MemberwiseClone();
 }
