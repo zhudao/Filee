@@ -298,8 +298,12 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         _videoCodecValue = _edit.Media.VideoCodec;
         _audioCodecValue = _edit.Media.AudioCodec;
         _hardwareEncoding = _edit.Media.HardwareEncoding;
+        _videoBitrateMbps = _edit.Media.VideoBitrateKbps / 1000m;
+        _constantBitrate = _edit.Media.ConstantBitrate;
         _turnUpright = _edit.Media.TurnUpright;
         _caption = _edit.Media.Caption;
+        _translateCaptions = _edit.Media.TranslateCaptions;
+        _keepOriginalCaptions = _edit.Media.KeepOriginalCaptions;
         _spokenLanguage = SpokenLanguageChoices.FirstOrDefault(l => string.Equals(l.Value, _edit.Media.SpokenLanguage, StringComparison.OrdinalIgnoreCase))
             ?? SpokenLanguageChoices[0];
         TranslationLanguageChoices =
@@ -425,12 +429,13 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         _replaceOriginal = _edit.Output.ReplaceOriginal;
         _trashOriginal = _edit.Output.TrashOriginalAfterConvert;
         _moveInsteadOfCopy = _edit.Output.MoveInsteadOfCopy;
+        _browserSaveFolder = _edit.Output.BrowserSaveFolder;
     }
 
     public string PresetId => _original.Id;
     public bool IsCopyToFolder => _original.IsCopyToFolder;
     public bool ShowConversionOutput => !IsCopyToFolder;
-    public string? DestinationError => IsCopyToFolder && Location.Value is not null && string.IsNullOrWhiteSpace(CustomFolder)
+    public string? DestinationError => IsCopyToFolder && Location.Value is not null && !BrowserSaveFolder && string.IsNullOrWhiteSpace(CustomFolder)
         ? _loc["presets.copy_choose_folder"] : null;
 
     public bool IsTool => _original.IsTool;
@@ -480,7 +485,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         try
         {
             var targetLang = TargetLanguage?.Value ?? "es";
-            var preferred = AppHost.Get<UserDataStore>()?.Settings.PreferredOllamaModel;
+            var preferred = AppHost.Get<UserDataStore>()?.Settings.PreferredTranslateModel;
             var model = !string.IsNullOrWhiteSpace(_edit.Translate.Model) ? _edit.Translate.Model
                 : !string.IsNullOrWhiteSpace(preferred) ? preferred
                 : await TranslationService.GetPreferredLocalOllamaModelAsync();
@@ -580,9 +585,10 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         nameof(ShowZipResult), nameof(ShowPdf), nameof(ShowPdfBuild), nameof(ShowSourceBookmarks), nameof(ShowMergePaper), nameof(ShowMergePaperSettings),
         nameof(ShowDocument), nameof(ShowLeaveOutPictures), nameof(ShowPdfSplit), nameof(ShowPageGroups), nameof(ShowPdfCombine),
         nameof(ShowAskPages), nameof(ShowAskPagesHint), nameof(ShowAskCompressionImage), nameof(ShowAskCompressionMedia), nameof(ShowAskCompressionPdf),
-        nameof(ShowPdfCompression), nameof(ShowPdfCompressionOptions), nameof(ShowSheets), nameof(ShowOcr), nameof(ShowPageSize), nameof(ShowPdfTablesNote), nameof(ShowMergedCells),
+        nameof(ShowPdfCompression), nameof(ShowPdfCompressionOptions), nameof(ShowSheets), nameof(ShowOcr), nameof(ShowOcrSection),
+        nameof(ShowOcrLanguage), nameof(ShowSubtitleOcrLanguage), nameof(ShowSubtitleOcrHeading), nameof(ShowSubtitleOcrHint), nameof(ShowPageSize), nameof(ShowPdfTablesNote), nameof(ShowMergedCells),
         nameof(ShowMedia), nameof(ShowMediaQuality), nameof(ShowMaxHeight), nameof(ShowVideoMaxSize), nameof(ShowAudioBitrate), nameof(ShowRemoveAudio),
-        nameof(ShowVideoSplit), nameof(ShowVideoParts),
+        nameof(ShowVideoSplit), nameof(ShowVideoParts), nameof(ShowVideoBitrate), nameof(VideoBitrateBlockedBySplit), nameof(CanConstantBitrate),
         nameof(ShowAudioChannels), nameof(ShowWav), nameof(VideoCodecs), nameof(VideoCodecChoice), nameof(ShowVideoCodec), nameof(ShowHardwareEncoding), nameof(ShowTurnUpright), nameof(ShowCaption),
         nameof(AudioCodecs), nameof(AudioCodecChoice), nameof(ShowAudioCodec), nameof(ShowRingtone),
         nameof(ShowIso), nameof(IsoLabelError), nameof(ShowArchive), nameof(ShowArchiveOptions), nameof(ShowExtractNote),
@@ -708,6 +714,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
             _videoCodecValue = value.Value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(ShowHardwareEncoding));
+            OnPropertyChanged(nameof(CanConstantBitrate));
         }
     }
 
@@ -746,7 +753,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowMargin))]
     private Choice<PdfPageSize> _pageSize;
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowSubfolder), nameof(ShowCustomFolder))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowSubfolder), nameof(ShowCustomFolder), nameof(ShowBrowserSaveFolder))]
     [NotifyPropertyChangedFor(nameof(DestinationError), nameof(IsValid))]
     private Choice<OutputLocation?> _location;
 
@@ -924,7 +931,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
 
     /// <summary>Recognize the text of scans and pictures (PdfOptions.Ocr), in <see cref="OcrLanguage"/>.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowPdfSplit), nameof(ShowPageGroups), nameof(ShowPdfCompression), nameof(ShowPdfCompressionOptions), nameof(ShowPageSize))]
+    [NotifyPropertyChangedFor(nameof(ShowPdfSplit), nameof(ShowPageGroups), nameof(ShowPdfCompression), nameof(ShowPdfCompressionOptions), nameof(ShowPageSize), nameof(ShowOcrLanguage), nameof(ShowSubtitleOcrHint))]
     private bool _ocr;
 
     /// <summary>
@@ -1024,6 +1031,9 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     /// <summary>Copy to folder: the files are moved instead of copied (OutputRule.MoveInsteadOfCopy, #856).</summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CopyHint), nameof(CopyAction))]
     private bool _moveInsteadOfCopy;
+    /// <summary>Copy to folder: into the folder for files from a browser (OutputRule.BrowserSaveFolder, #1617).</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowCustomFolder), nameof(DestinationError), nameof(IsValid))]
+    private bool _browserSaveFolder;
 
     /// <summary>Copy to folder's Action: copy (the default) or move.</summary>
     public IReadOnlyList<Choice<bool>> CopyActions =>
@@ -1061,7 +1071,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     [ObservableProperty] private bool _removeAudio;
 
     /// <summary>One video or several parts (MediaOptions.SplitEverySeconds, SplitParts).</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowVideoParts))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowVideoParts), nameof(VideoBitrateBlockedBySplit))]
     private Choice<bool> _videoOutput;
 
     partial void OnVideoOutputChanged(Choice<bool>? oldValue, Choice<bool> newValue) =>
@@ -1077,10 +1087,18 @@ public sealed partial class PresetEditorViewModel : ObservableObject
 
     /// <summary>Encode H.264 / HEVC / AV1 on the graphics chip when one works (MediaOptions.HardwareEncoding).</summary>
     [ObservableProperty] private bool _hardwareEncoding;
+    /// <summary>The video's bitrate in Mbit/s, 0 = off (MediaOptions.VideoBitrateKbps, #1616).</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasVideoBitrate), nameof(CanConstantBitrate))] private decimal _videoBitrateMbps;
+    /// <summary>Constant instead of average bitrate (MediaOptions.ConstantBitrate).</summary>
+    [ObservableProperty] private bool _constantBitrate;
     /// <summary>Encode videos saved with a rotation note so they stand upright everywhere (MediaOptions.TurnUpright).</summary>
     [ObservableProperty] private bool _turnUpright;
     /// <summary>Burn subtitles from speech recognized by Whisper AI (MediaOptions.Caption).</summary>
     [ObservableProperty] private bool _caption;
+    /// <summary>Then translate the captions into <see cref="TargetLanguage"/> (MediaOptions.TranslateCaptions, #1743).</summary>
+    [ObservableProperty] private bool _translateCaptions;
+    /// <summary>Save the untranslated captions too (MediaOptions.KeepOriginalCaptions).</summary>
+    [ObservableProperty] private bool _keepOriginalCaptions;
     /// <summary>Language spoken in the audio for Whisper transcription (MediaOptions.SpokenLanguage).</summary>
     [ObservableProperty] private Choice<string> _spokenLanguage;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsoLabelError), nameof(IsValid), nameof(IsoLabelCounter), nameof(IsoLabelHint), nameof(IsoLabelLengthError))] private Choice<IsoFileSystem> _isoFileSystem;
@@ -1292,6 +1310,24 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     /// <summary>Text from scans goes into the formats Filee writes from a PDF's text itself (PdfOptions.OcrTargets).</summary>
     public bool ShowOcr => !IsTool && PdfOptions.OcrTargets.Contains(TargetId);
 
+    /// <summary>
+    /// Targets that read picture subtitles (.sup) with OCR without needing the document OCR switch: subtitle formats and
+    /// TXT (<see cref="TesseractConverter"/> / <see cref="VisionConverter"/>).
+    /// </summary>
+    public bool ShowSubtitleOcrLanguage => !IsTool && (TargetCategory == FormatCategory.Subtitle || TargetId == "txt");
+
+    /// <summary>Card heading when the "Recognize text" switch itself is hidden (subtitle targets).</summary>
+    public bool ShowSubtitleOcrHeading => ShowSubtitleOcrLanguage && !ShowOcr;
+
+    /// <summary>Subtitle-specific hint for the OCR language picker while document OCR is not switched on.</summary>
+    public bool ShowSubtitleOcrHint => ShowSubtitleOcrLanguage && !Recognizes;
+
+    /// <summary>OCR language rows: shown when PDF/document OCR is switched on, or always for subtitle and TXT targets.</summary>
+    public bool ShowOcrLanguage => (ShowOcr && Ocr) || ShowSubtitleOcrLanguage;
+
+    /// <summary>Shows the OCR card when either the document OCR switch or the subtitle OCR language picker applies.</summary>
+    public bool ShowOcrSection => ShowOcr || ShowSubtitleOcrLanguage;
+
     /// <summary>PDF → a single-image format: the pages can be stacked into one tall image (TIFF, GIF, APNG and MNG keep pages).</summary>
     public bool ShowPdfCombine => TargetCategory == FormatCategory.Image
         && TargetId is not ("tiff" or "gif" or "apng" or "mng" or "ico" or "cur" or "icns" or "svg" or "pdf");
@@ -1328,6 +1364,14 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         // Not where nothing fits it: a join or slideshow, or VOB and DV, which have a fixed bitrate.
         && !_original.Media.JoinIntoOne && !_isSlideshow && TargetId is not ("vob" or "dv");
     public bool ShowAudioBitrate => TargetIsLossyMedia;
+    /// <summary>A set video bitrate (#1616): where a size limit can be set too (not VOB or DV, whose rates are fixed).</summary>
+    public bool ShowVideoBitrate => ShowVideoMaxSize;
+    public bool HasVideoBitrate => VideoBitrateMbps > 0;
+    /// <summary>Parts are copied as they are, never encoded, so there's no bitrate to set.</summary>
+    public bool VideoBitrateBlockedBySplit => ShowVideoParts;
+    /// <summary>CBR is written for H.264 and HEVC (x264 / x265; the targets that take hardware encoding, but AV1).</summary>
+    public bool CanConstantBitrate => HasVideoBitrate && MediaCodecs.TakesHardwareEncoding(TargetId, _videoCodecValue)
+        && MediaCodecs.Effective(TargetId, _videoCodecValue) != VideoCodec.Av1;
     public bool ShowRemoveAudio => TargetIsVideo;
 
     /// <summary>
@@ -1377,7 +1421,9 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     public bool ShowResizeFilter => Resize.Value != ResizeMode.None;
     public bool ShowMargin => PageSize.Value != PdfPageSize.FitImage;
     public bool ShowSubfolder => Location.Value == OutputLocation.Subfolder;
-    public bool ShowCustomFolder => Location.Value == OutputLocation.CustomFolder;
+    public bool ShowCustomFolder => Location.Value == OutputLocation.CustomFolder && !(IsCopyToFolder && BrowserSaveFolder);
+    /// <summary>Copy to folder can save into the folder for files from a browser instead of a folder of its own (#1617).</summary>
+    public bool ShowBrowserSaveFolder => IsCopyToFolder && Location.Value == OutputLocation.CustomFolder;
 
     /// <summary>An emptied box is no limit; at most 4 GB, the largest file FAT32 (and many sites) take.</summary>
     private static double SizeLimit(decimal? megabytes) => (double)Math.Clamp(megabytes ?? 0, 0, 4096);
@@ -1571,8 +1617,13 @@ public sealed partial class PresetEditorViewModel : ObservableObject
             : MediaCodecs.Effective(TargetId, _videoCodecValue);
         media.AudioCodec = MediaCodecs.Effective(TargetId, _audioCodecValue);
         media.HardwareEncoding = HardwareEncoding;
+        media.VideoBitrateKbps = ShowVideoBitrate && !VideoBitrateBlockedBySplit ? (int)Math.Clamp(Math.Round(VideoBitrateMbps * 1000), 0, 200_000) : 0;
+        media.ConstantBitrate = media.VideoBitrateKbps > 0 && CanConstantBitrate && ConstantBitrate;
         media.TurnUpright = ShowTurnUpright && TurnUpright;
         media.Caption = ShowCaption && Caption;
+        // The language is the Translate one (TargetLanguage, saved below), so there's one list of languages.
+        media.TranslateCaptions = media.Caption && TranslateCaptions;
+        media.KeepOriginalCaptions = media.TranslateCaptions && KeepOriginalCaptions;
         media.SpokenLanguage = SpokenLanguage.Value;
         // Only where the option is shown: a box ticked for PNG and left behind by another target saves nothing.
         media.SaveEveryFrame = ShowSaveEveryFrame && SaveEveryFrame;
@@ -1633,6 +1684,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         output.ReplaceOriginal = ShowReplaceOriginal && ReplaceOriginal;
         output.TrashOriginalAfterConvert = ShowReplaceOriginal && TrashOriginal;
         output.MoveInsteadOfCopy = IsCopyToFolder && MoveInsteadOfCopy;
+        output.BrowserSaveFolder = ShowBrowserSaveFolder && BrowserSaveFolder;
         return true;
     }
 

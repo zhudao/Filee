@@ -17,6 +17,7 @@ using Filee.Core.Presets;
 using Filee.Engines.Heic;
 using Filee.Engines.Infrastructure;
 using Filee.Engines.Magick;
+using Filee.Engines.Metadata;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -40,6 +41,11 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
     /// Tests put an encoder here that FFmpeg does not have, to see the software retry.
     /// </summary>
     internal Func<string, string, bool, IReadOnlySet<string>?, CancellationToken, Task<HardwareEncoder?>>? SelectHardware { get; init; }
+
+    /// <summary>
+    /// Finds the ExifTool that copies a camera RAW file's EXIF into a HEIC (<see cref="Metadata.RawExif"/>).
+    /// </summary>
+    internal Func<string?> LocateExifTool { get; init; } = RawExif.Locate;
 
     public string Id => "ffmpeg";
     public string DisplayName => "FFmpeg";
@@ -152,7 +158,7 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
             return await LivePhotoWriter.ConvertAsync(ffmpeg, ffprobe, step, await EncodersOfAsync(ffmpeg), filter => HasFilter(ffmpeg, filter),
                 progress, cancellationToken);
         if (step.To == "heic")
-            return await HeicWriter.ConvertAsync(ffmpeg, step, progress, cancellationToken);
+            return await HeicWriter.ConvertAsync(ffmpeg, step, progress, LocateExifTool, _logger, cancellationToken);
         var input = MediaInput.For(step.InputPath, step.From, step.WorkDirectory, step.Notice, step.Preset.Media.Dvd?.Title);
         var info = await MediaInfo.ProbeAsync(ffprobe, input, cancellationToken);
         // The tracks chosen in the "Choose the DVD title" window; without a choice every track is kept.
@@ -220,6 +226,24 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
             }
         }
 
+        // A set video bitrate (#1616): software rate control, as for the size limit, and a size limit that needs less wins.
+        // Not for DVD (VOB) and DV, whose rates are fixed.
+        var bitrate = 0;
+        if (!still && media.VideoBitrateKbps > 0 && MediaEncoding.VideoTargets.ContainsKey(step.To) && step.To is not ("vob" or "dv"))
+        {
+            bitrate = media.VideoBitrateKbps;
+            if (kbps > 0 && kbps < bitrate)
+            {
+                bitrate = kbps;
+                step.Notice?.Invoke("notice.bitrate_lowered_for_size");
+            }
+            if (media.HardwareEncoding)
+            {
+                media = new Preset { Media = media }.Clone().Media;
+                media.HardwareEncoding = false;
+            }
+        }
+
         // "Crop video" (#830): the box inside the black bars is found before anything is encoded.
         var crop = !still && VideoCrop.Crops(media.CropFrame) && MediaEncoding.VideoTargets.ContainsKey(step.To) && info.Video is { } shown
             ? await CropFilterAsync(ffmpeg, input, media.CropFrame, shown, info.Duration, cancellationToken)
@@ -245,7 +269,8 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
             : MediaEncoding.Plan(input, output, step.To, media, info, step.WorkDirectory, cover, encoders, encoder, speed, crop: crop,
                 subtitles: subtitles, image: step.Preset.Image);
         IReadOnlyList<FfmpegPass> Capped(bool subtitles) =>
-            kbps > 0 ? MediaEncoding.WithMaxRate(Plan(hardware, subtitles), kbps) : Plan(hardware, subtitles);
+            bitrate > 0 ? MediaEncoding.AtBitrate(Plan(hardware, subtitles), bitrate, media.ConstantBitrate)
+            : kbps > 0 ? MediaEncoding.WithMaxRate(Plan(hardware, subtitles), kbps) : Plan(hardware, subtitles);
         // Throws for a missing stream before anything is written (an existing file of that name stays untouched).
         var passes = Capped(subtitles: true);
         // FFmpeg reports the position in the output, which a speed change makes longer or shorter.
@@ -262,8 +287,9 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
                     planned => RunPassesAsync(ffmpeg, planned, output, duration, encoding, cancellationToken), output, _logger, cancellationToken),
                 output, _logger, cancellationToken);
             if (limit > 0)
-                await FitAgainAsync(ffmpeg, step, input, output, media, info, encoders, cover, crop, limit, kbps, !withoutSubtitles, progress,
-                    cancellationToken);
+                // A set bitrate (#1616) is where the second try starts, and CBR stays CBR.
+                await FitAgainAsync(ffmpeg, step, input, output, media, info, encoders, cover, crop, limit, bitrate > 0 ? bitrate : kbps,
+                    bitrate > 0 && media.ConstantBitrate, !withoutSubtitles, progress, cancellationToken);
         }
         catch
         {
@@ -292,8 +318,8 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
     /// when that still doesn't fit (or the length is unknown), rather than hand over a file too large.
     /// </summary>
     private static async Task FitAgainAsync(string ffmpeg, ConversionStep step, string input, string output, MediaOptions fitting,
-        MediaInfo info, IReadOnlySet<string>? encoders, CoverExtras? cover, string? crop, long limit, int kbps, bool subtitles,
-        IProgress<double>? progress, CancellationToken cancellationToken)
+        MediaInfo info, IReadOnlySet<string>? encoders, CoverExtras? cover, string? crop, long limit, int kbps, bool constant,
+        bool subtitles, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         var size = new FileInfo(output).Length;
         if (size > limit && kbps > 0)
@@ -301,7 +327,7 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
             kbps = (int)(kbps * (double)limit / size * 0.95);
             var again = progress is null ? null : new Progress<double>(p => progress.Report(0.9 + p * 0.1));
             var passes = MediaEncoding.AtBitrate(MediaEncoding.Plan(input, output, step.To, fitting, info, step.WorkDirectory, cover, encoders, null, 1, crop: crop,
-                subtitles: subtitles), kbps);
+                subtitles: subtitles), kbps, constant);
             await RunPassesAsync(ffmpeg, passes, output, info.Duration, again, cancellationToken);
             size = new FileInfo(output).Length;
         }
