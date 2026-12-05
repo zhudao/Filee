@@ -34,13 +34,13 @@ Filee chooses engines automatically. Settings → *Engines* shows their status, 
 | Pictures to 3D relief | built in | **PNG, JPG, WEBP, … (every picture ImageMagick reads) → GLB, glTF, STL, OBJ, 3MF, PLY**: a relief, brighter areas higher |
 | **Geospatial vector data** | built in | **GeoJSON, KML, KMZ, GPX, Shapefile ↔ each other and CSV** (longitude / latitude or WKT); Garmin FIT (activities) and OpenStreetMap XML (`.osm`), both read only, → each of them and CSV; projected Shapefiles (UTM, Web Mercator, Lambert, Albers) are converted to WGS 84; through CSV to XLSX, JSON, … (see below) |
 | rhwp | bundled with the installer (`engines/rhwp`, with the Microsoft C++ runtime, see below) | HWP/HWPX → PDF, **HWP → HWPX, HWPX → HWP** |
-| Archives (7-Zip) | bundled with the installer (`engines/7zip`, ~2.5 MB) + built-in readers | ZIP (including ANSYS Workbench WBPZ), 7Z, RAR, TAR (+ GZ/BZ2/XZ/Z/7Z/LZ), CAB, ISO, DMG, split (.001), Minecraft and Modrinth packs, Garry's Mod addons (GMA), Valve paks (VPK), the files packed into Source maps (BSP), Windows Installer packages (MSI), … **→ folder, ZIP, 7Z, TAR, TAR.GZ/BZ2/XZ, the packs, GMA**; ALZ, EGG, lzip, GMA, VPK, MSI read in-process; "Compress into one archive" for any files |
+| Archives (7-Zip) | bundled with the installer (`engines/7zip`, ~2.5 MB) + built-in readers | ZIP (including ANSYS Workbench WBPZ and AI agent skills SKILL), 7Z, RAR, TAR (+ GZ/BZ2/XZ/Z/7Z/LZ), CAB, ISO, DMG, split (.001), Minecraft and Modrinth packs, Garry's Mod addons (GMA), Valve paks (VPK), the files packed into Source maps (BSP), Windows Installer packages (MSI), … **→ folder, ZIP, 7Z, TAR, TAR.GZ/BZ2/XZ, the packs, GMA**; ALZ, EGG, lzip, GMA, VPK, MSI read in-process; "Compress into one archive" for any files |
 | LibreOffice + H2Orestart + Java | **optional download** (~420 MB, 1.3 GB on disk) | older and rare formats only: DOC, XLS, PPT, RTF and OpenDocument → PDF and to each other, output as DOCX/ODT/ODS/ODP; HWP/HWPX → DOCX/ODT; read-only formats (see below) → PDF and their kind's editable formats; FODT, OpenDocument templates (OTT, OTS, OTP) and XLT out; SVG → EMF/WMF/ODG, a PDF page → SVG |
 | Pandoc | **optional download** (~42 MB, 240 MB on disk) | Markdown ↔ DOCX/ODT/RTF, DOCX/ODT/HTML/RTF → Markdown, HTML ↔ DOCX/ODT, markup languages (reStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter, Textile, man, OPML) ↔ Markdown/HTML/DOCX/ODT and each other (and → RTF, EPUB, TXT), Markdown and markup → PPTX slides |
 | Ghostscript | **optional download** (~20 MB, 31 MB on disk) | EPS/PS → PDF, PDF → EPS/PS, PostScript-based AI/AIT → PDF (images through PDF and PDFium); smaller PDFs when a preset asks for it; PDF/A-2b for PDF/A presets; gray PDFs for the Grayscale preset; renders CMYK PDF/AI pages for CMYK JPG/TIFF |
 | Tesseract | **optional download** (~50 MB, 160 MB on disk; each language 0.4–10 MB when first used) | **text recognition (OCR)**: scans and pictures → searchable PDF, and their text into DOCX, TXT, Markdown and HWPX ("Recognize text" in the preset, see below); **Blu-ray picture subtitles (`.sup`) → SRT, ASS, WebVTT, … and TXT** |
 | Apple Vision | part of macOS (Mac only) | **text recognition (OCR) on a Mac**, the same step as Tesseract without a download (scans, pictures and Blu-ray `.sup` subtitles); Tesseract reads the languages Vision doesn't (see "Apple Vision on macOS") |
-| FFmpeg | **optional download** (~100 MB, 272 MB on disk) | **all video and audio**: video ↔ video (H.264, HEVC, AV1), video → animated GIF / APNG / WebP, a still frame or every frame, audio and subtitle extraction, audio ↔ audio (also APE, WavPack, TTA, DSD, DTS, ALAC, …), GIF, APNG and photos → MP4/WEBM/MOV, Live / Motion Photos → their video, a clip of a video → an iPhone Live Photo or Android Motion Photo (experimental), images → HEIC, clips or audio files joined into one, pictures → a slideshow MP4, a video split into parts every so often or into equal parts (copied, not encoded), copies without metadata (see "Media tools") |
+| FFmpeg | **optional download** (~100 MB, 272 MB on disk) | **all video and audio**: video ↔ video (H.264, HEVC, AV1), video → animated GIF / APNG / WebP, a still frame or every frame, audio and subtitle extraction, audio ↔ audio (also APE, WavPack, TTA, DSD, DTS, ALAC, …), GIF, APNG and photos → MP4/WEBM/MOV, Live / Motion Photos → their video, a clip of a video → an iPhone Live Photo or Android Motion Photo (experimental), images → HEIC, clips or audio files joined into one, pictures → a slideshow MP4, numbered image sequences → video (MP4/MOV/MKV/WebM), a video split into parts every so often or into equal parts (copied, not encoded), copies without metadata (see "Media tools") |
 | Calibre | **optional download** (~216 MB, 660 MB on disk) | rare e-book formats: LIT, LRF, CHM, PDB, PML, RB, SNB, TCR, OEB → EPUB; EPUB → MOBI, AZW3, LIT, LRF, PDB, PML, RB, SNB, TCR; e-books → PDF (ranked above the HWPX writer, see below) |
 | WeasyPrint | **optional download** (Windows only for now; ~32 MB, 65 MB on disk) | **HTML, Markdown, EML, MSG, MHTML → PDF** laid out as a browser prints them (headings, tables, bold, Arabic and Indic shaping), instead of the built-in route; nothing changes without it (see below) |
 | Whisper | **optional download** on Windows (~157 MB with model, ~160 MB on disk); on Linux and macOS your own `whisper-cli` and model | **Speech-to-text transcription**: video and audio → SRT subtitles or plain TXT in ~100 languages using OpenAI Whisper (whisper.cpp); runs locally and offline; needs FFmpeg |
@@ -238,6 +238,25 @@ so a separate ARM64 one would break their updates.
 
 ## Images and vector graphics
 
+- **Clean scan** (preset *Clean scan*, `ImageOptions.CleanScan`, #1512) cleans a phone photo of a paper page with
+  ImageMagick alone (`Magick/ScanCleaner.cs`): no model and no download. Before the picture is resized, a border
+  darker than the middle of the page in all four corner patches (a table, a scanner lid) is trimmed with a 12 % fuzz
+  and its colour noted; a shadow across paper that fills the photo leaves a corner light, is not a border and stays.
+  After resizing, a page that had such a border is turned straight first, the uncovered corners filled with the
+  border's colour, then trimmed again with the same fuzz and shaved a few pixels (the paper/table blend at the edge),
+  so a crooked page on a table keeps no dark wedges. Then the paper's light is estimated on a 200 px
+  copy (a morphological close with a disk wider than a 2.5 cm seal takes the ink away, then a blur) and the page is
+  divided by it, so shadows and a lamp's falloff go and the paper becomes white. For paper filling the photo the tilt is
+  then measured with `-deskew 40%` on an 800 px copy and the page turned within its own size (under 0.2° it is left alone, turning would
+  only soften 1 px lines), and a gentle level (8 %–92 %) follows. **Colour** stops there, **Grey** makes it grey, and
+  **Black & white** takes one global Otsu threshold: no local threshold, which eats thin lines and stamps; the
+  flattening already did the local part. Into a PDF (`PdfSharpConverter.EncodeForPdf`) colour and grey pages go as
+  JPEG at the preset's quality (80 in the preset), black and white as a 1-bit BMP, which PDFsharp keeps at 1 bit (its
+  PNG reader takes 8 bits only); the preset puts every photo on an A4 page at 200 dpi. On a route with two picture
+  steps the cleaning runs on the first one only. With *Recognize text* on, the page is first cleaned into a JPEG (a 1-bit PNG for
+  black and white) and Tesseract reads that (`RoutePlanner.Plan(ocrThrough:)`); without Tesseract the PDF is made
+  without text and the file gets the notice `notice.scan_without_text`. A 12 MP photo takes about 1.5 s here.
+
 - **Trim transparent borders** (preset *Trim transparent borders*, `ImageOptions.TrimTransparent`, #332) crops a PNG,
   WebP, … to the box around its pixels that aren't fully transparent (`ImageEncoder.TrimTransparentBorders`) and saves
   `name_trimmed` in the same format; the source is never overwritten. Only alpha counts: ImageMagick's own trim
@@ -374,12 +393,20 @@ so a separate ARM64 one would break their updates.
     voids in black, or colour-mapped RGBA PNG with voids transparent when `ImageOptions.RasterColours` is set
     (`Magick/RasterColouring.cs`). HGT → TIFF costs a little more than other edges so multi-step routes use the
     stretched picture.
-- **GeoTIFF** (`Magick/GeoTiff.cs`, `Magick/RasterColouring.cs`): 16/32-bit integer and 32/64-bit float GeoTIFF bands
-  are read by Filee and stretched linearly to grayscale (1–2 bands) or RGB (3+ bands) pictures, with `GDAL_NODATA` and
-  NaN cells drawn black; ordinary 8-bit TIFFs stay on ImageMagick. With `ImageOptions.RasterColours` (`Terrain` or
-  `Viridis`, built-in **Elevation colours** and **Value colours** presets in the Maps field) and a PNG target,
-  single-band GeoTIFFs (including 8-bit unsigned) and SRTM `.hgt` tiles render onto a 5-stop sRGB colour ramp with
-  no-data / NaN cells transparent (multi-band TIFFs and other formats are refused).
+- **GeoTIFF** (`Magick/GeoTiff.cs`, `Magick/RasterColouring.cs`, `Magick/GeoTiffBands.cs`): 16/32-bit integer and
+  32/64-bit float GeoTIFF bands are read by Filee and stretched linearly to grayscale (1–2 bands) or RGB (3+ bands)
+  pictures, with `GDAL_NODATA` and NaN cells drawn black; ordinary 8-bit TIFFs stay on ImageMagick. With
+  `ImageOptions.RasterColours` (`Terrain` or `Viridis`, built-in **Elevation colours** and **Value colours** presets in
+  the Maps field) and a PNG target, single-band GeoTIFFs (including 8-bit unsigned) and SRTM `.hgt` tiles render onto a
+  5-stop sRGB colour ramp with no-data / NaN cells transparent (multi-band TIFFs and other formats are refused). With
+  `ImageOptions.RasterBands` (`Split` or `Stack`, built-in **Split bands** and **Stack bands** presets in the Maps
+  field) and a TIFF target, multi-band GeoTIFFs of any supported sample type (8/16/32-bit signed or unsigned integer,
+  32/64-bit float) split losslessly into one single-band GeoTIFF per band (`_b1.tiff`, `_b2.tiff`, …) in a subfolder,
+  and two or more GeoTIFFs with matching dimensions, sample type, map grid (`33550`/`33922`/`34264`) and `GDAL_NODATA`
+  stack in user-chosen order into one multi-band GeoTIFF (`{name}_stacked.tiff`). Georeferencing tags (`33550`, `33922`,
+  `34264`, `34735`, `34736`, `34737`) and `GDAL_NODATA` (`42113`) are kept; per-band `GDAL_METADATA` (`42112`) is
+  dropped so band-indexed items do not become wrong. Caps: 64M pixels, 128M total samples, 256 MB per strip/tile, 64
+  stacked bands, 64 KB per geo tag, 1024 B `GDAL_NODATA`, and 4096 GeoKeys.
 - **Fujifilm HEIF** (`.hif`) is read as HEIC.
 - **Rotate and flip** happen after the EXIF orientation is applied, in the one step of a route that turns images
   (`IImageTransformer`). There is no lossless JPEG rotation: a turned JPEG is re-encoded, at its own estimated quality
@@ -1118,6 +1145,13 @@ in the preset library only). Video and audio need FFmpeg.
   crossfades (`xfade`) of 1 s, at most half a picture's time, or cuts. At most `MediaOptions.MaxSlides` (300)
   pictures, not counting downloads that failed; the queue refuses more before any is converted. A filter graph too
   long for a command line goes into a `-/filter_complex` file.
+- **Frames to video** (#2033): groups dropped numbered images by folder, filename prefix and extension, sorts each
+  sequence numerically, and encodes one video per sequence (MP4 by default; MOV, MKV and WebM supported in the preset
+  editor) at the chosen frame rate (`MediaOptions.SequenceFrameRate`, 1–120 fps, default 25) via an FFmpeg `ffconcat`
+  manifest without copying native frames. Keeps the first frame's size rounded to even dimensions (scaling and padding
+  differently sized frames to match), caps each sequence at `MediaOptions.MaxSequenceFrames` (100,000), refuses
+  unnumbered or single-frame drops, and attaches a finished-job notice when frame numbers are missing between the first
+  and last frame.
 - **Remove metadata** keeps the format. Images lose EXIF, XMP, IPTC, comments and the ICC profile, and a JPEG keeps
   its own quality. Video and audio are copied without global and per-stream tags, chapters and data tracks; an MKV's
   attachments (subtitle fonts) stay, with their file name and type. PDFs lose their document information and every
@@ -1827,9 +1861,9 @@ parsed in the tests from the specification, not read back with the engine. `GeoR
 truncated at several lengths and with random bytes changed; `GeoHostileInputTests` keeps each input that once crashed the
 process, took minutes or used gigabytes.
 
-GeoTIFF rasters can be read into stretched pictures and colour-mapped single-band PNG previews (`Magick/GeoTiff.cs`,
-`Magick/RasterColouring.cs`). Not here yet: GeoTIFF band splitting and stacking, GeoPackage, zipped Shapefiles as
-input, datum shifts, more projections.
+GeoTIFF rasters can be read into stretched pictures, colour-mapped single-band PNG previews, and split or stacked
+losslessly by band (`Magick/GeoTiff.cs`, `Magick/RasterColouring.cs`, `Magick/GeoTiffBands.cs`). Not here yet:
+GeoPackage, zipped Shapefiles as input, datum shifts, more projections.
 
 ## HWPX reader
 
@@ -2005,7 +2039,7 @@ bundled with the installer), never a 7-Zip installed on the PC. It runs as a sep
 
 | Format | Read | Write |
 |---|---|---|
-| ZIP, JAR, WBPZ, ZXP, NUPKG, SNUPKG, APKS, XAPK, APKM, AAB | 7-Zip | ZIP in-process (System.IO.Compression): UTF-8 names with the language-encoding flag, times, empty folders |
+| ZIP, JAR, WBPZ, SKILL, ZXP, NUPKG, SNUPKG, APKS, XAPK, APKM, AAB | 7-Zip | ZIP in-process (System.IO.Compression): UTF-8 names with the language-encoding flag, times, empty folders |
 | Minecraft MCPACK, MCADDON, MCWORLD, MCTEMPLATE; Modrinth MRPACK | 7-Zip (they are ZIPs) | ZIP in-process, with the marker file at the top (see below) |
 | 7Z | 7-Zip | 7-Zip |
 | TAR | 7-Zip | in-process (System.Formats.Tar, PAX: UTF-8 names, times) |
