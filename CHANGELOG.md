@@ -28,12 +28,14 @@ ko: 셀을 넘치는 긴 글이나 이모지가 있어도 PDF의 표가 워드�
 ko: 인쇄용 PDF의 CMYK 색이 JPG와 TIFF에서 그대로 유지돼요
 ko: DPX 이미지와 Y4M, IVF, NUT 동영상을 열고 저장하고, OpenRaster 그림(.ora)을 열 수 있어요
 ko: 리눅스 Hyprland에서 Filee를 켠 뒤 처음 여는 도넛이 화면 구석이 아니라 커서 위치에 열려요
-ko: STEP 모델(.step, .stp)을 STL, 3MF, 이미지 등으로 변환해요 (윈도우에서 Mayo 설치 필요)
+ko: STEP 모델(.step, .stp)을 STL, 3MF, 이미지 등으로 변환해요 (윈도우나 리눅스에서 Mayo 설치 필요)
 ko: Excalidraw 그림(.excalidraw)을 SVG, PDF와 이미지로 변환할 수 있어요
 ko: 사진 프리셋에 로고 워터마크를 넣을 수 있어요. 사진이 밝은지 어두운지 보고 로고를 흰색이나 검은색으로 맞춰요
 ko: Audacity 프로젝트(.aup4, .aup3)를 MP3, M4A 등 오디오로 변환할 수 있어요 (실시간 효과는 적용되지 않아요)
 ko: 참고문헌 파일(.ris)을 CSV와 엑셀 표로 변환할 수 있어요
+ko: MusicXML 악보(.musicxml, .mxl)를 MIDI로 변환할 수 있어요
 ko: 윈도우에서도 복사한 파일이나 이미지를 단축키로 변환할 수 있어요 (설정의 단축키에서 켜세요)
+ko: 선택한 파일 단축키를 RustyFiles, Total Commander 같은 다른 파일 관리자에서도 쓸 수 있어요 (윈도우, 설정에서 켜세요)
 en: In File Explorer, Ctrl + Alt + Space no longer leaves out one of the selected files
 en: Conversions no longer wait forever after the history could not be saved
 en: A TIFF saved with layers in Photoshop becomes one picture, not one per layer
@@ -42,12 +44,14 @@ en: Tables in a PDF stay tables in Word when a cell holds emoji or text too long
 en: CMYK colours of print PDFs stay as they are in JPG and TIFF
 en: Opens and saves DPX pictures and Y4M, IVF and NUT videos, and opens OpenRaster art (.ora)
 en: On Linux with Hyprland, the first donut after Filee starts opens at the cursor, not in the corner of the screen
-en: STEP models (.step, .stp) convert to STL, 3MF, pictures and more, with Mayo installed on Windows
+en: STEP models (.step, .stp) convert to STL, 3MF, pictures and more, with Mayo installed on Windows or Linux
 en: Excalidraw drawings (.excalidraw) convert to SVG, PDF and pictures
 en: Picture presets can put your logo on every picture, white or black to stand out where it lands
 en: Audacity projects (.aup4, .aup3) convert to MP3, M4A and other audio; realtime effects aren't applied
 en: Reference files (.ris) convert to CSV and Excel tables
+en: MusicXML sheet music (.musicxml, .mxl) converts to MIDI
 en: On Windows too, a shortcut can convert the files or picture you copied (turn it on in Settings → Shortcuts)
+en: The shortcut for selected files works in other file managers such as RustyFiles and Total Commander (Windows, turn it on in Settings)
 zh: 在资源管理器中按 Ctrl + Alt + Space 打开圆环时，不再漏掉一个选中的文件
 zh: 历史记录无法保存后，后续转换不再一直等待
 zh: Photoshop 保存的分层 TIFF 会转换成一张图片，不再每个图层一张
@@ -56,12 +60,14 @@ zh: 单元格里有表情符号或过长文字时，PDF 中的表格转换到 Wo
 zh: 印刷用 PDF 的 CMYK 颜色在 JPG 和 TIFF 中保持不变
 zh: 可打开和保存 DPX 图片以及 Y4M、IVF、NUT 视频，并可打开 OpenRaster 图画（.ora）
 zh: 在 Linux 的 Hyprland 上，启动 Filee 后第一次打开的圆环会出现在光标处，而不是屏幕角落
-zh: STEP 模型（.step、.stp）可转换为 STL、3MF、图片等（Windows 上需安装 Mayo）
+zh: STEP 模型（.step、.stp）可转换为 STL、3MF、图片等（Windows 或 Linux 上需安装 Mayo）
 zh: Excalidraw 绘图（.excalidraw）可转换为 SVG、PDF 和图片
 zh: 图片预设可以在每张图片上加上你的标志，并按所在位置的明暗自动用白色或黑色
 zh: Audacity 项目（.aup4、.aup3）可转换为 MP3、M4A 等音频（不应用实时效果）
 zh: 参考文献文件（.ris）可转换为 CSV 和 Excel 表格
+zh: MusicXML 乐谱（.musicxml、.mxl）可转换为 MIDI
 zh: Windows 上也可以用快捷键转换已复制的文件或图片（在“设置 → 快捷操作”中开启）
+zh: 选中文件的快捷键也可用于 RustyFiles、Total Commander 等其他文件管理器（Windows，需在设置中开启）
 -->
 
 ### New formats
@@ -90,6 +96,12 @@ zh: Windows 上也可以用快捷键转换已复制的文件或图片（在“�
   FLAC, WAV or any other audio format, without opening Audacity. Clips, volume, envelopes, pan, mute and solo are mixed
   down. Realtime effects aren't applied and stretched clips are left out, and the result says so.
 
+- **Sheet music to MIDI** (by @HarryHeYu, #2236). MusicXML (`.musicxml`) and compressed MXL (`.mxl`), which MuseScore
+  and other notation programs save, become a `.mid` file. Repeats and numbered endings are played out, and transposing
+  instruments sound at the right pitch. Percussion without a pitch, D.C. and D.S. jumps, dynamics and instrument sounds
+  aren't in the MIDI, and the result says so. Add "MIDI" to a donut in Settings; the format belongs to the Pro audio
+  field.
+
 - **References (`.ris`) become a table** (by @luis3698, #2386). Files exported by Zotero, EndNote and library databases
   convert to CSV, Excel and the other table formats, one row per reference, with its title, authors, year, publication,
   DOI, abstract and more.
@@ -101,6 +113,11 @@ zh: Windows 上也可以用快捷键转换已复制的文件或图片（在“�
   screenshot, works too. The results go back on the clipboard. No shortcut does this until you turn it on in
   Settings → Shortcuts.
 
+- **The shortcut for selected files works in other file managers** (by @YusufMntm, #2504). Turn on **Copy the
+  selection in other file managers** in Settings → Shortcuts. Where Filee knows the file manager (RustyFiles, Files,
+  Total Commander and others), the shortcut then sends Ctrl + C, opens the donut with the copied files and puts your
+  clipboard back. Windows only, off by default.
+
 - **Logo watermark for pictures** (by @lightscape-jm, #2093). Picture presets have a **Watermark** card: choose a
   PNG, WebP or SVG logo and its place (nine spots, with the arrow keys too), size and margin (as parts of each
   picture's shorter side, so a logo looks the same on tall and wide pictures), opacity and colour. **Automatic** makes
@@ -110,8 +127,8 @@ zh: Windows 上也可以用快捷键转换已复制的文件或图片（在“�
   you choose your own. PDFs keep their own text watermark.
 
 - **Convert STEP models (.step, .stp)** (by @thegr8dooma, #793) to STL, 3MF, OBJ, PLY, GLB, glTF, SMD, a picture or
-  PDF. This needs Mayo, a free program: on Windows x64 or Windows 11 on ARM, install it under Settings → Engines;
-  elsewhere, choose your own copy there with **Use my copy…**. A preset's new **Mesh quality** sets how closely curves
+  PDF. Install Mayo under Settings → Engines on Windows x64, Windows 11 on ARM, or Linux x64 and ARM64.
+  To use an existing copy, choose **Use my copy…** there. A preset's new **Mesh quality** sets how closely curves
   are followed. A STEP file that refers to other files is refused.
 
 ### Fixes
@@ -137,6 +154,11 @@ zh: Windows 上也可以用快捷键转换已复制的文件或图片（在“�
   below what a printer can show: a 12.4 MB brochure became 8.9 MB with no visible change. Text, matrices and pictures
   keep their numbers.
 
+- **Compress PDF makes more pictures smaller** (by @cre8ive-marketing, #2405). Scans saved as colour JPEGs that only
+  look gray, JPEGs stored packed a second time, CMYK photos from print PDFs, photos stored with a palette and JPEG 2000
+  pictures stayed as they were. They are now scaled down and compressed like other photos, each only when the result
+  is smaller. CMYK photos stay CMYK.
+
 - **A layered TIFF from Photoshop becomes one picture** (by @cre8ive-marketing, #2508). A TIFF saved with its layers
   became one JPG (or PNG, …) per layer, and a PDF a page per layer. It now becomes one picture of the whole image, as
   Photoshop shows it; the pages of a multi-page TIFF are still converted one by one.
@@ -152,8 +174,15 @@ zh: Windows 上也可以用快捷键转换已复制的文件或图片（在“�
   text running across a column line goes to its own cells, a single row of fields stays on one line, a line under a
   name becomes its underline, and text that is invisible in the PDF stays so in Word.
 
+- **Pictures in a PDF no longer change colour**. A picture with a palette whose first colour is nearly white (red 255,
+  green 254) came out in wrong colours after a change to the PDF, such as compressing, merging or rotating it.
+
 - **CMYK colours of print PDFs stay as they are** (by @HarryHeYu, #1027). A PDF whose colours name an embedded CMYK
   profile, without an output intent, had its ink values converted on the way to CMYK JPG and TIFF.
+
+- **macOS 27.3: Filee names the right permission** (#2554). Apple moved the permission that shortcuts and dragging with
+  ⌥ Option need from **Accessibility** to **System & App Protection Override**, and Filee still sent you to the old
+  place. The texts on **Home** and **Shortcuts** now name both.
 
 - **Linux: the first donut opens at the cursor** (by @hemanthexe, #1905). On Hyprland, the
   first donut after Filee started could open in the top left corner of the screen.

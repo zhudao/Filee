@@ -26,14 +26,14 @@ Filee chooses engines automatically. Settings → *Engines* shows their status, 
 | E-mail | built in (MimeKit, MsgReader) | **EML, Outlook MSG → HTML** (headers + body, inline pictures), **TXT**, **ZIP** (the attachments); **MSG → EML**; **Outlook PST → ZIP / folder** (one EML per message, in its PST folders); **MHTML → HTML** (the saved page in one file, pictures inlined; on to PDF, DOCX, HWPX, TXT, Markdown, EPUB from there) |
 | Signed files | built in (System.Security.Cryptography.Pkcs) | **P7M → the signed file inside** (CMS / PKCS #7, CAdES: Italian e-invoices `*.xml.p7m`, signed PDFs `*.pdf.p7m`), then on from its format (P7M → PDF → JPG); the signature isn't checked |
 | HLS playlists | built in | **M3U8 → TS or MP4** (local, unencrypted HLS playlists whose MPEG-TS or fragmented MP4 segments sit in the same folder), joined by byte-concatenation without FFmpeg, then converted on through FFmpeg's video/audio routes |
-| Data | built in (System.Text.Json, YamlDotNet, Tomlyn, System.Xml) | **JSON, JSON Lines, YAML, TOML, XML, CSV ↔ each other** (CSV for tables); **vCard, iCalendar ↔ CSV**; **RIS references (.ris) → CSV**; **property lists (.plist, XML and binary) → each of them and TXT**; **Access Jet 4 databases (.mdb) → JSON**; **Sogou Pinyin dictionaries (.scel) → TXT, Rime YAML**; **NEXUS, FASTA, PHYLIP sequence alignments ↔ each other**; **SnapGene DNA (.dna) → FASTA, GenBank (.gb)**; FreeMASTER oscilloscope TXT → CSV; spreadsheets, contacts and events reach JSON / YAML / TOML / XML through CSV |
+| Data | built in (System.Text.Json, YamlDotNet, Tomlyn, System.Xml) | **JSON, JSON Lines, YAML, TOML, XML, CSV ↔ each other** (CSV for tables); **vCard, iCalendar ↔ CSV**; **RIS references (.ris) → CSV**; **electronic invoices (UBL, CII `.xml`) → CSV, and a page for Word, PDF, HTML …**; **property lists (.plist, XML and binary) → each of them and TXT**; **Access Jet 4 databases (.mdb) → JSON**; **Sogou Pinyin dictionaries (.scel) → TXT, Rime YAML**; **NEXUS, FASTA, PHYLIP sequence alignments ↔ each other**; **SnapGene DNA (.dna) → FASTA, GenBank (.gb)**; FreeMASTER oscilloscope TXT → CSV; spreadsheets, contacts and events reach JSON / YAML / TOML / XML through CSV |
 | Final Cut Pro XML | built in | **Final Cut Pro X timelines (`.fcpxml`, 1.6–1.11) → Final Cut Pro 7 XML (`.xml`, `<xmeml version="4">`)** for Adobe Premiere Pro and DaVinci Resolve: sequence frame rate and timecode, spine clips, gaps, connected clips on higher video / extra audio tracks, synchronized clips (`sync-clip`) with their video and separate sound trimmed to the sync clip's window, disabled clips, stereo audio tracks linked to picture; clips with only their picture or only their sound on (`srcEnable`), the picked clip of an audition; transitions become cuts, speed changes stay normal speed, and the first project sequence is converted. Titles, generators and multicam (`mc-clip`) are left out, with a notice; clips connected to a title or a multicam clip are kept |
 | **E-books** | built in | **EPUB, MOBI/AZW/AZW3/PRC, FB2, HTMLZ, TXTZ → EPUB, HWPX (→ PDF), TXT, HTML, Markdown, FB2, HTMLZ, TXTZ**; HTML, Markdown, TXT, DOCX → EPUB/FB2/HTMLZ/TXTZ; HTML → TXT; comics CBZ/CBR/CB7/CBT/CBC → PDF, EPUB, CBZ; PDF → CBZ; ZIP → CBZ, RAR → CBR (copied as they are); AZW4 → PDF; **EPUB ↔ KEPUB** (Kobo) |
 | CAD (ACadSharp + built-in renderer) | built in (library) | **DWG ↔ DXF**; DWG/DXF → **PDF** (vector), **SVG**, PNG, JPG, WEBP, TIFF, BMP, GIF, ICO, AVIF |
 | G-code | built in | **G-code (3D printers, CNC machines) → PDF** (vector), **SVG**, PNG, JPG, WEBP, TIFF, …: the toolpath from above or isometric, or the preview the slicer saved in the file |
 | **Subtitles** | built in | **SRT, ASS/SSA, WebVTT, SAMI (SMI), LRC, KuGou KRC, TTML, MicroDVD, SCC → SRT, ASS, WebVTT, SAMI, LRC, TTML, MicroDVD, TXT**, always UTF-8 (Korean CP949 / EUC-KR files read correctly); **Blu-ray picture subtitles (`.sup`)** read by Filee's own PGS reader, and **the subtitles of a DVD image or folder (`.iso`, `.ifo`)** by its DVD subpicture reader, text recognized with Tesseract or Apple Vision (see *Text recognition (OCR)*) |
 | Color palettes | built in | **PAL (RIFF, JASC-PAL or a raw 768-byte palette), GIMP GPL, Adobe ACT → GPL, ACT**, a list of HEX codes (**TXT, JSON**) or a **swatch (SVG**; → PNG, JPG, PDF from there), see [below](#color-palettes-pal-gpl-act) |
-| **MIDI** | built in | **Standard MIDI files (`.mid`, `.midi`, format 0 and 1, or RIFF RMID) → MusicXML 4.0 partwise (`.musicxml`)**, see [below](#midi--musicxml) |
+| **MIDI** | built in | **Standard MIDI files (`.mid`, `.midi`, format 0 and 1, or RIFF RMID) → MusicXML 4.0 partwise (`.musicxml`); MusicXML (`.musicxml`) and compressed MusicXML (`.mxl`) → Standard MIDI format 1 (`.mid`)**, see [below](#midi--musicxml--mxl) |
 | **Audacity projects** | built in | **Audacity 3 and 4 projects (`.aup3`, `.aup4`) → 32-bit float WAV**, then FFmpeg to the other audio formats, see [below](#audacity-projects) |
 | 3D models (SharpGLTF for glTF) | built in (library) | **GLB, glTF, STL, OBJ (+ MTL), 3MF, PLY ↔ each other**; FBX, 3DS → each of them; → PNG, JPG, … (an isometric preview) |
 | Pictures to 3D relief | built in | **PNG, JPG, WEBP, … (every picture ImageMagick reads) → GLB, glTF, STL, OBJ, 3MF, PLY**: a relief, brighter areas higher |
@@ -48,7 +48,7 @@ Filee chooses engines automatically. Settings → *Engines* shows their status, 
 | Apple Vision | part of macOS (Mac only) | **text recognition (OCR) on a Mac**, the same step as Tesseract without a download (scans, pictures, Blu-ray `.sup` and DVD subtitles); Tesseract reads the languages Vision doesn't (see "Apple Vision on macOS") |
 | FFmpeg | **optional download** (~100 MB, 272 MB on disk) | **all video and audio**: video ↔ video (H.264, HEVC, AV1), video → animated GIF / APNG / WebP, a still frame or every frame, audio and subtitle extraction, audio ↔ audio (also APE, WavPack, TTA, DSD, DTS, ALAC, …), GIF, APNG and photos → MP4/WEBM/MOV, Live / Motion Photos → their video, a clip of a video → an iPhone Live Photo or Android Motion Photo (experimental), images → HEIC, clips or audio files joined into one, pictures → a slideshow MP4, numbered image sequences → video (MP4/MOV/MKV/WebM), a video split into parts every so often or into equal parts (copied, not encoded), copies without metadata (see "Media tools") |
 | Calibre | **optional download** (~297 MB on Windows, 660 MB on disk) | rare e-book formats: LIT, LRF, CHM, PDB, PML, RB, SNB, TCR, OEB → EPUB; EPUB → MOBI, AZW3, LIT, LRF, PDB, PML, RB, SNB, TCR; e-books → PDF (ranked above the HWPX writer, see below) |
-| Mayo | **optional download** (Windows, also Windows 11 on ARM; ~46 MB download, ~115 MB on disk) | **STEP (.step, .stp) → GLB**. The built-in 3D engine converts that GLB to other meshes and pictures, with a picture route to PDF. |
+| Mayo | **optional download** (Windows x64 and Windows 11 on ARM: ~46 MB download, ~115 MB on disk. Linux x64 and ARM64: ~47–50 MB download, ~140 MB on disk.) | **STEP (.step, .stp) → GLB**. The built-in 3D engine converts that GLB to other meshes and pictures, with a picture route to PDF. |
 | WeasyPrint | **optional download** (Windows only for now; ~32 MB, 65 MB on disk) | **HTML, Markdown, EML, MSG, MHTML → PDF** laid out as a browser prints them (headings, tables, bold, Arabic and Indic shaping), instead of the built-in route; nothing changes without it (see below) |
 | Whisper | **optional download** on Windows (~157 MB with model, ~160 MB on disk); on Linux and macOS your own `whisper-cli` and model | **Speech-to-text transcription**: video and audio → SRT subtitles or plain TXT in ~100 languages using OpenAI Whisper (whisper.cpp); runs locally and offline; needs FFmpeg |
 | ExifTool | **optional download** (~11 MB on Windows, ~8 MB elsewhere; 30 MB on disk) | **the Metadata tool**: reads every metadata field of pictures, PDFs, video and sound, and writes changes into a copy in the file's own format without re-encoding it (JPG, PNG, TIFF, WEBP, HEIC, AVIF, JPEG XL, GIF, PSD, camera RAW, PDF, MP4, MOV, M4A, 3GP, …; not MP3, FLAC, WAV, MKV, AVI or BMP, which it shows read-only). Without it the Metadata tool shows nothing and offers it. **Shift dates** reads and writes the dates of photos through it too (100 files to a read, a run that fails read again a file at a time; EXIF, XMP and IPTC dates and their zones, years 1 to 9999; never GPS dates, maker notes or videos; the dates on disk only with *Replace the original*; see ARCHITECTURE.md, *Shift dates tool*); without it that window offers it the same way. Also copies **a camera RAW file's EXIF** into the pictures converted from it, and reads whether its camera's JPEG is Adobe RGB, see *Camera RAW* below |
@@ -147,6 +147,9 @@ they can be installed or removed later in Settings → *Engines*. A conversion t
   no registry entries, no admin rights. LibreOffice's help, gallery and most dictionaries are removed afterwards
   (~500 MB). msiexec gets the real paths of the package, the target and its log: the Windows Installer service won't
   follow a junction a user made (error 1620 or 1622, #527), as when `AppData\Local` was moved to another drive.
+- Mayo comes as a ZIP on Windows and an AppImage on Linux. The AppImage is never run: Filee's own
+  7-Zip unpacks it (`appimage` kind), and its `usr` folder is installed, with `bin/mayo-conv`, the bundled libraries
+  and their notices. So FUSE isn't needed.
 - Ghostscript comes from conda-forge (Artifex publishes only an NSIS installer): a `.conda` package is a zip with a
   zstd tarball, of which only `Library/bin` is unpacked (SharpCompress; `fetch-engines.ps1` uses Windows' `tar.exe`).
   Its fonts and resources are compiled into `gsdll64.dll`. The Microsoft C++ runtime it was built against
@@ -1371,9 +1374,12 @@ PDFsharp and Magick.NET; nothing has to be installed.
   level's quality, pictures with up to 256 colours (charts, screenshots, logos) losslessly (Flate with PNG
   prediction). A JPEG that keeps its size is encoded again only when that saves at least 10 %. A picture is replaced
   only when the result is smaller.
-- **Which pictures**: 8 bits per component, gray, RGB (also ICC-based and calibrated) and CMYK, stored as JPEG, Flate
-  (with or without PNG prediction), RunLength or uncompressed. CMYK JPEGs, 1-bit pictures and masks, indexed
-  (palette) pictures, spot colours, JPEG 2000, JBIG2, CCITT and pictures with a colour-key mask stay as they are.
+- **Which pictures**: 8 bits per component, gray, RGB (also ICC-based and calibrated) and CMYK, stored as JPEG (also
+  deflated once more), JPEG 2000, Flate (with or without PNG prediction), RunLength or uncompressed, and 8-bit indexed
+  (palette) pictures of those. A CMYK photo becomes a CMYK JPEG with an inverted `/Decode` (Adobe's way), unless it
+  has its own `/Decode`. An indexed picture is only changed when it is scaled down; then it is stored in its palette's
+  colour space like any other picture. CMYK JPEGs, 1-bit pictures and masks, spot colours, JBIG2, CCITT and pictures
+  with a colour-key mask stay as they are.
 - **Transparency**: a soft mask is scaled with its picture and kept lossless, so transparent parts stay transparent.
 - **Duplicates**: a picture stored more than once with the same data (a logo embedded again on every page) is kept once.
 - **Numbers in drawings**: `Pdf/PdfContentRounding.cs` rounds the coordinates of paths (`m`, `l`, `c`, `v`, `y`,
@@ -1738,7 +1744,7 @@ options: the output is always pretty-printed.
 iCalendar each convert to and from CSV. Routes combine: XLSX → CSV → JSON, YAML → CSV → XLSX, vCard → CSV → JSON,
 and ICS → CSV → JSON. The spreadsheets donut gets "JSON". `.xml` had no owner before; XML-based formats Filee
 converts have their own extensions (`.svg`, `.fb2`, `.dbk`, `.opml` …), so a plain `.xml` file is treated as data
-and opens the data donut.
+and opens the data donut. An electronic invoice does too, but becomes a page on its way to a document (see below).
 
 **vCard** (`Data/VCard.cs`, own parser): vCard 2.1, 3.0 and 4.0 → CSV with the columns Full name, Given name, Family
 name, Organization, Title, Email, Phone, Address, Birthday, Note (one row per contact; several values joined with
@@ -1770,6 +1776,28 @@ journal sites export → CSV, one row per reference, with these 19 columns: `Typ
 joined with `; `. `Type` keeps the RIS code (`JOUR`, `BOOK`, …), dates are written as ISO 8601, and page ranges with an
 en dash, since spreadsheets read `3-12` as a date. Values that go on over several lines are joined, and a missing `ER`
 line is tolerated. Other tags (accession numbers, attachments, custom fields) are left out.
+
+**Electronic invoices** (`Data/EInvoice.cs`, own reader, read only, #2555): the XML that companies in the EU send as the
+invoice itself (XRechnung, Peppol BIS). A file is one by the name and namespace of its root element: UBL `Invoice` and
+`CreditNote`, or UN/CEFACT `CrossIndustryInvoice` (CII); to JSON, YAML and the other data formats it converts like any
+XML. The page is a copy for reading; the XML stays the actual invoice.
+
+- **Table** (CSV, and spreadsheets through it): one row per line of the invoice, with these 17 columns: `Invoice`, `Type`,
+  `Issue date`, `Seller`, `Seller VAT ID`, `Buyer`, `Line`, `Item number`, `Item`, `Quantity`, `Unit`, `Net price`,
+  `Price per`, `VAT %`, `VAT category`, `Net amount`, `Currency`. Allowances and charges on the whole invoice are rows
+  too. An invoice without lines gives one row with its total without VAT.
+- **Page** (DOCX, HWPX, and PDF, HTML, TXT … through them), in English: seller and buyer, dates and references, items, VAT,
+  totals, payment, notes. A value without a place there is listed at the end under its name in the file (up to 1,000);
+  embedded files are named, and a signature is mentioned but not checked.
+- **Amounts** are written as the file has them; nothing is calculated or checked, so lines that don't add up to the total
+  show as they are. Only an allowance gets a minus sign, since the file gives its amount without one. The amounts of a
+  credit note are positive, as in the file.
+- **Route**: the edges XML → DOCX and XML → HWPX are marked `Invoice`. `JobQueue` asks the data engine (`IInvoiceCheck`)
+  whether the file is one and only then plans with them, so other XML keeps its routes.
+- **Limits**: a file with a DTD is refused; 256 MB, 1,000 levels, 1,000,000 elements and 20,000 lines
+  (`error.document_too_large`).
+
+Invoices inside a PDF (ZUGFeRD, Factur-X) aren't read.
 
 ## Color palettes (PAL, GPL, ACT)
 
@@ -1806,11 +1834,12 @@ which FFmpeg turns into MP3, M4A, FLAC and the rest.
   12 hours and the 4 GB a WAV holds (about 3 hours 20 minutes of stereo at 44.1 kHz).
 - The old `.aup` format (XML beside a `_data` folder) isn't read.
 
-## MIDI → MusicXML
+## MIDI ↔ MusicXML / MXL
 
-The MIDI engine (`Music/MidiConverter.cs`, id `midi`, #382) reads Standard MIDI Files (`.mid`, `.midi`, SMF formats 0
-and 1, plus RIFF-wrapped `RMID` containers) and writes uncompressed **MusicXML 4.0 partwise** (`.musicxml`) without
-external tools or audio synthesis.
+The MIDI engine (`Music/MidiConverter.cs`, id `midi`, #382, #2236) reads Standard MIDI Files (`.mid`, `.midi`, SMF
+formats 0 and 1, plus RIFF-wrapped `RMID` containers) and writes uncompressed **MusicXML 4.0 partwise** (`.musicxml`);
+it also reads **MusicXML** (`.musicxml`) and compressed **MXL** (`.mxl`) and writes **Standard MIDI File format 1**
+(`.mid`) without external tools or audio synthesis.
 
 - **Reading**: parses `MThd`/`MTrk` chunks (unknown chunks skipped), 4-byte VLQs, running status, channel note events
   (with note-on velocity 0 as note-off), SysEx skipped by length, and meta events for tempo (`0x51`), time signature
@@ -1828,6 +1857,42 @@ external tools or audio synthesis.
   chords (`<chord/>`); overlapping notes move to a second voice per staff (further overlaps truncate the earlier note
   at the new onset). Notes crossing barlines or non-standard lengths are split and tied, gaps become rests
   (`<rest measure="yes"/>` for silent measures), and accidentals use sharps in sharp keys / C and flats in flat keys.
+
+- **MusicXML / MXL → MIDI**: `MusicXmlToMidi.cs` reads uncompressed MusicXML with `BoundedXml` and reads MXL only
+  through `META-INF/container.xml`, which must name one MusicXML rootfile (duplicate entries, unsafe or escaping ZIP
+  paths, missing files, ambiguous MusicXML rootfiles and damaged ZIPs are refused with `error.musicxml_invalid`).
+  The XML reader ignores DTDs without fetching external entities, never accesses local paths, and keeps Filee's
+  bounded XML limits (256 MB part, 1 GB package, 1000 levels; `error.document_too_large`), with the 2,000,000
+  element budget checked while the document is read. MusicXML limits: 256 parts, 20,000 measures per part / 400,000
+  in all, 200,000 notes, 64 pitched voice streams, 32 repeat passes and 400,000 measures visited during repeat
+  expansion (`error.musicxml_too_large`); no notes is `error.musicxml_empty`.
+  Supported semantics: `score-partwise`, parts and measures, divisions changes, positive integer durations and rests,
+  integer pitch alterations, `<chord/>`, `<backup>`, `<forward>`, independent voices, multiple parts sharing the score
+  origin (identical measure sequences use their order; differing layouts align by the shared `number` attributes,
+  including implicit pickup and non-numeric numbers), ties (`<tie type="start|stop">`) merged into one note, tempo from
+  `<sound tempo>` or metronome beat-unit/dots, tempo/time/key meta events (key signatures in major/minor modes; other
+  modes are omitted with the simplified notice) and `<transpose>` chromatic/octave-change. Written key signatures are
+  moved to concert pitch with the part's transpose before the shared MIDI key meta events are written; sounding pitches
+  use the same transpose. Positions are exact rational quarter notes converted once to 960 ticks per quarter (round half
+  up), so changing divisions and long scores do not accumulate errors from individual note durations; final quantization
+  is still per note. Forward/backward repeats, repeat counts and numbered endings expand into one playback order
+  shared by all parts (as many passes as the highest ending; a backward repeat without a forward one goes back to where
+  the last repeat ended), with the played-measure budget enforced during expansion. Nested or disagreeing repeat
+  layouts, layouts in which some measure would never be played, and `<sound dacapo>`, `dalsegno`, `tocoda`, `coda`, `segno`, `fine` jumps are not expanded: the score
+  plays linearly once with `notice.musicxml_simplified`. Unpitched notes are skipped (their time position is kept) with
+  the same notice; pitched parts still convert. Tempo/time/key events that land on one MIDI tick keep the last event and
+  set the simplified notice when they differ; they are not refused as too large. Notes whose quantized events would
+  overlap on the same channel and pitch are refused with `error.musicxml_unsupported`. MIDI events are ordered with
+  note-offs before note-ons at the same tick. Format 1 has one conductor track and one track per part. Up to 15 pitched
+  voice streams get their own channel (channels 0–8 and 10–15); with more streams, voices of one part share that part's
+  channel, and more than 15 separate pitched parts are refused with `error.musicxml_unsupported`.
+  `score-timewise`, non-controlling measures, composite time signatures with multiple beat groups, part layouts whose
+  differing measure numbers cannot be aligned by shared unique numbers, per-staff or octave-doubled transposition and
+  microtonal alterations are refused with `error.musicxml_unsupported` instead of silently reordered or approximated.
+  Grace/cue notes are skipped and dynamics, articulations, ornaments, fermatas and instrument changes
+  (`<midi-instrument>`) are not written into MIDI; one `notice.musicxml_simplified` notes that. Instrument
+  programs/banks and MusicXML channel 10 percussion mapping are not implemented. A failed or cancelled conversion
+  writes through a temporary file and leaves an existing output untouched.
 
 ## CAD drawings (DWG, DXF)
 
@@ -2015,12 +2080,15 @@ read and written with [SharpGLTF](https://github.com/vpenades/SharpGLTF) (MIT); 
 3DS readers are Filee's own code.
 
 **STEP (.step, .stp)** is read by Mayo's command-line program, `mayo-conv`. Filee offers a Mayo download in
-**Settings → Engines** on Windows; Windows 11 on ARM runs the same x64 build under emulation. To use an existing
-installation, go to **Settings → Engines**, choose
-**Use my copy…** and select the `mayo-conv` program (`mayo-conv.exe` on Windows, version 0.10 or later).
-Mayo meshes the solid and writes a GLB in metres,
-with the model standing upright and assembly placements kept. That GLB can be saved directly or converted to STL,
-glTF, OBJ, 3MF, PLY, SMD, a picture, or PDF.
+**Settings → Engines** on Windows x64, Windows 11 on ARM (using the x64 build), and Linux x64 and ARM64.
+To use an existing installation, choose **Use my copy…** there and select `mayo-conv` (`mayo-conv.exe` on Windows,
+version 0.10 or later). Mayo meshes the solid and writes a GLB in metres, with the model standing upright and
+assembly placements kept. That GLB can be saved directly or converted to STL, glTF, OBJ, 3MF, PLY, SMD, a picture,
+or PDF.
+
+On Linux, Mayo needs libGL, libX11, fontconfig and FreeType from the system. Desktop installations normally have
+them. On a bare server, install any that are missing (Ubuntu/Debian packages `libgl1`, `libx11-6`,
+`libfontconfig1` and `libfreetype6`).
 
 A preset's **Mesh quality** can be Coarse, Normal (default) or Fine. Fine follows curves more closely and produces
 more triangles. Before launching Mayo, Filee checks that the file starts with `ISO-10303-21;` followed by
